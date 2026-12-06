@@ -1667,6 +1667,9 @@
 
     .pad-toolbar {
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
       padding: 8px 14px;
       border-bottom: 1px solid #1e293b;
       color: #94a3b8;
@@ -1677,6 +1680,47 @@
       text-transform: uppercase;
     }
 
+    .pad-toolbar-label {
+      flex-shrink: 0;
+    }
+
+    .pad-format-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 650;
+    }
+
+    .pad-format-btn,
+    .pad-search-btn,
+    .pad-back-btn {
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0;
+      text-transform: none;
+      cursor: pointer;
+    }
+
+    .pad-format-btn:hover,
+    .pad-search-btn:hover,
+    .pad-back-btn:hover {
+      border-color: #deff9a;
+      color: #deff9a;
+    }
+
+    .pad-back-btn.hidden,
+    .pad-format-btn.hidden {
+      display: none;
+    }
+
     .pad-doc {
       flex: 1;
       min-height: 0;
@@ -1684,12 +1728,10 @@
       padding: 18px 22px 48px;
     }
 
-    .pad-paragraph textarea {
+    .pad-editor {
       display: block;
       width: 100%;
       box-sizing: border-box;
-      resize: none;
-      overflow: hidden;
       border: none;
       border-radius: 4px;
       background: transparent;
@@ -1700,14 +1742,32 @@
       min-height: calc(1.65em + 12px);
       padding: 6px 4px;
       margin: 0 0 0.35rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
-    .pad-paragraph textarea:focus {
+    .pad-editor:focus {
       outline: none;
       background: rgba(30, 41, 59, 0.55);
     }
 
-    .pad-paragraph.pad-block-moved textarea,
+    .pad-editor[data-empty="1"]::before {
+      content: attr(data-placeholder);
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .pad-editor b,
+    .pad-editor strong {
+      font-weight: 700;
+    }
+
+    .pad-editor s,
+    .pad-editor strike {
+      text-decoration: line-through;
+    }
+
+    .pad-paragraph.pad-block-moved .pad-editor,
     .pad-embed.pad-block-moved {
       animation: pad-block-moved 0.45s ease;
     }
@@ -1715,10 +1775,6 @@
     @keyframes pad-block-moved {
       from { background: rgba(222, 255, 154, 0.18); }
       to { background: transparent; }
-    }
-
-    .pad-paragraph textarea::placeholder {
-      color: #64748b;
     }
 
     .pad-embed {
@@ -1761,6 +1817,198 @@
       line-height: 1.5;
     }
 
+    .pad-embed-source {
+      margin-top: 4px;
+      color: #64748b;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .pad-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .pad-units {
+      width: 232px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid #1e293b;
+      background: #0b1220;
+    }
+
+    .pad-units-label {
+      flex-shrink: 0;
+      padding: 10px 12px 6px;
+      color: #64748b;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .pad-units-list {
+      flex: 1;
+      overflow: auto;
+      padding: 0 8px 16px;
+    }
+
+    .pad-units-empty {
+      margin: 4px 4px 8px;
+      color: #64748b;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .pad-unit {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .pad-unit:hover,
+    .pad-unit.is-open {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: #1e293b;
+    }
+
+    .pad-unit-kind {
+      display: block;
+      margin-bottom: 3px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .pad-unit-kind.is-excerpt { color: #deff9a; }
+    .pad-unit-kind.is-summary { color: #f0abfc; }
+    .pad-unit-kind.is-elision { color: #e879f9; }
+
+    .pad-unit-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
+    .pad-unit.is-open .pad-unit-text {
+      display: block;
+      -webkit-line-clamp: unset;
+    }
+
+    .pad-unit-full {
+      display: none;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #334155;
+      color: #94a3b8;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .pad-unit.is-open .pad-unit-full { display: block; }
+
+    .pad-unit-expand {
+      display: block;
+      margin-top: 6px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .pad-unit-expand:hover { color: #deff9a; }
+
+    .pad-block.pad-unit-target {
+      outline: 1px solid rgba(240, 171, 252, 0.75);
+      outline-offset: 3px;
+    }
+
+    .pad-inline {
+      margin: 0.35rem 0 0.7rem;
+      padding: 2px 0;
+      border-radius: 4px;
+      cursor: default;
+    }
+
+    .pad-inline:focus { outline: none; }
+
+    .pad-inline-text {
+      display: inline;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(250, 204, 21, 0.28);
+      color: #f8fafc;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+
+    .pad-elision {
+      margin: 0.35rem 0 0.7rem;
+    }
+
+    .pad-elision-kicker {
+      display: block;
+      margin-bottom: 2px;
+      color: #e879f9;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .pad-elision-text {
+      display: inline;
+      padding: 0 2px;
+      border-radius: 2px;
+      background: rgba(232, 121, 249, 0.16);
+      box-shadow: inset 0 -2px 0 #e879f9;
+      color: #fdf4ff;
+      caret-color: #f0abfc;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .pad-elision-text:focus { outline: none; }
+
+    .pad-elision-text:empty::before {
+      content: "Passage deleted";
+      color: #64748b;
+      box-shadow: none;
+    }
+
     .pad-picker {
       position: fixed;
       z-index: 1200;
@@ -1772,6 +2020,11 @@
       border: 1px solid #334155;
       border-radius: 8px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .pad-picker.pad-picker-window {
+      width: min(520px, calc(100vw - 24px));
+      max-height: min(70vh, 560px);
     }
 
     .pad-picker.hidden {
@@ -1821,6 +2074,86 @@
       padding: 8px 10px;
       color: #94a3b8;
       font-size: 0.85rem;
+    }
+
+    .pad-picker-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      background: #1e293b;
+      z-index: 1;
+    }
+
+    .pad-picker-filters label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: #94a3b8;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .pad-picker-filters select {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font: inherit;
+      font-size: 12px;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    .pad-picker-expand,
+    .pad-menu button {
+      display: block;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      color: #deff9a;
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .pad-picker-expand {
+      border-top: 1px solid #334155;
+    }
+
+    .pad-picker-expand:hover,
+    .pad-menu button:hover {
+      background: #334155;
+    }
+
+    .pad-menu {
+      position: fixed;
+      z-index: 1300;
+      min-width: 160px;
+      padding: 4px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .pad-menu.hidden {
+      display: none;
+    }
+
+    .pad-menu button {
+      color: #e2e8f0;
+      border-radius: 6px;
     }
 
     .synthesis-saved-badge {
@@ -4222,8 +4555,23 @@
           />
           <span class="synthesis-saved-badge pad-saved-badge" aria-live="polite">Saved</span>
         </div>
-        <div class="pad-toolbar">Communication Pad · [[ or Ctrl+K</div>
-        <div class="pad-doc" aria-label="Pad paragraphs"></div>
+        <div class="pad-toolbar">
+          <span class="pad-toolbar-label">Communication Pad</span>
+          <div class="pad-format-bar" role="toolbar" aria-label="Pad formatting">
+            <button type="button" class="pad-format-btn" data-pad-format="bold" title="Bold"><b>B</b></button>
+            <button type="button" class="pad-format-btn" data-pad-format="italic" title="Italic"><i>I</i></button>
+            <button type="button" class="pad-format-btn" data-pad-format="strike" title="Strike"><s>S</s></button>
+            <button type="button" class="pad-search-btn" title="Search notes by source, type, and density">Search</button>
+            <button type="button" class="pad-back-btn hidden" title="Return to the embed">Back</button>
+          </div>
+        </div>
+        <div class="pad-body">
+          <aside class="pad-units" aria-label="Excerpts and summaries">
+            <div class="pad-units-label">Units</div>
+            <div class="pad-units-list"></div>
+          </aside>
+          <div class="pad-doc" aria-label="Pad paragraphs"></div>
+        </div>
       </div>
     </div>
   </template>
@@ -7223,6 +7571,7 @@
         if (!wrapper) return;
         const card = wrapper.querySelector(".workspace-card");
         const text = card ? getContextMenuBlockText(card) : "";
+        rememberPadClipFromNode(card?.dataset.nodeId?.trim(), text);
         await copyTextToClipboard(text);
       });
     }
@@ -7358,7 +7707,8 @@
         const targetBlock = cardContextMenuTargetBlock;
         hideCardContextMenu();
         if (!targetBlock) return;
-        await copyTextToClipboard(getContextMenuBlockText(targetBlock));
+        rememberPadClipFromNode(targetBlock.dataset.nodeId?.trim(), getContextMenuBlockText(targetBlock));
+        await copyTextToClipboard(padInternalClip?.text || getContextMenuBlockText(targetBlock));
       });
 
       menuCardProcessTable?.addEventListener("click", async (e) => {
@@ -12574,7 +12924,9 @@
         showStatus("Nothing to copy.", true);
         return false;
       }
-      return copyTextToClipboard(texts.join("\n\n"));
+      const text = texts.join("\n\n");
+      rememberPadClipFromBlocks(blocks, text);
+      return copyTextToClipboard(text);
     }
 
     function getContextMenuBlockText(nodeBlock) {
@@ -17702,45 +18054,97 @@
     const padSaveTimers = new Map();
     const padDirtyViews = new Set();
 
-    function createPadParagraph(text = "") {
+    const PAD_MARK_TAGS = new Set(["B", "STRONG", "I", "EM", "S", "STRIKE", "BR"]);
+    let padInternalClip = null;
+    let padSourceIndex = null;
+    let padInspectReturn = null;
+    let padEmbedSerial = 0;
+
+    function sanitizePadHtml(html) {
+      const holder = document.createElement("template");
+      holder.innerHTML = html || "";
+      const walk = (node) => {
+        for (const child of [...node.childNodes]) {
+          if (child.nodeType === Node.TEXT_NODE) continue;
+          if (child.nodeType !== Node.ELEMENT_NODE || !PAD_MARK_TAGS.has(child.tagName)) {
+            if (child.nodeType === Node.ELEMENT_NODE) {
+              while (child.firstChild) node.insertBefore(child.firstChild, child);
+            }
+            child.remove();
+            continue;
+          }
+          while (child.attributes.length) child.removeAttribute(child.attributes[0].name);
+          walk(child);
+        }
+      };
+      walk(holder.content);
+      return holder.innerHTML;
+    }
+
+    function padHtmlHasMark(html) {
+      return /<(b|strong|i|em|s|strike|br)\b/i.test(html || "");
+    }
+
+    function padEditorPlainText(editor) {
+      const clone = editor.cloneNode(true);
+      clone.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+      return (clone.textContent || "").replace(/\u00a0/g, " ");
+    }
+
+    function padEditorIsEmpty(editor) {
+      return !padEditorPlainText(editor).trim();
+    }
+
+    function refreshPadEditorEmpty(editor) {
+      if (!editor) return;
+      editor.dataset.empty = padEditorIsEmpty(editor) ? "1" : "0";
+    }
+
+    function createPadParagraph(text = "", html = "") {
       const wrap = document.createElement("div");
       wrap.className = "pad-paragraph";
-      const area = document.createElement("textarea");
-      area.rows = 1;
-      area.spellcheck = true;
-      area.setAttribute("aria-label", "Paragraph");
-      area.value = text;
-      wrap.appendChild(area);
+      const editor = document.createElement("div");
+      editor.className = "pad-editor";
+      editor.contentEditable = "true";
+      editor.spellcheck = true;
+      editor.setAttribute("role", "textbox");
+      editor.setAttribute("aria-multiline", "true");
+      editor.setAttribute("aria-label", "Paragraph");
+      if (html) editor.innerHTML = sanitizePadHtml(html);
+      else editor.textContent = text || "";
+      refreshPadEditorEmpty(editor);
+      wrap.appendChild(editor);
       return wrap;
     }
 
     function refreshPadPlaceholders(viewEl) {
-      const areas = viewEl.querySelectorAll(".pad-doc > .pad-paragraph textarea");
-      const last = areas.length - 1;
-      areas.forEach((area, index) => {
-        area.placeholder = index === last ? "Write, or [[ to pull something in" : "";
+      const editors = viewEl.querySelectorAll(".pad-doc > .pad-paragraph .pad-editor");
+      const last = editors.length - 1;
+      editors.forEach((editor, index) => {
+        editor.dataset.placeholder = index === last ? "Write, or [[ to pull something in" : "";
+        refreshPadEditorEmpty(editor);
       });
     }
 
-    function fitPadTextarea(area) {
-      if (!area) return;
-      if (!area.getClientRects().length) {
-        area.style.height = "";
-        return;
-      }
-      area.style.height = "0px";
-      area.style.height = `${area.scrollHeight}px`;
+    function fitPadTextarea(editor) {
+      refreshPadEditorEmpty(editor);
     }
 
     function fitPadParagraphs(viewEl) {
-      viewEl?.querySelectorAll(".pad-paragraph textarea").forEach(fitPadTextarea);
+      viewEl?.querySelectorAll(".pad-paragraph .pad-editor").forEach(refreshPadEditorEmpty);
     }
 
     function readPadBlocks(viewEl) {
       const blocks = [];
-      const children = viewEl.querySelectorAll(".pad-doc > .pad-paragraph, .pad-doc > .pad-embed");
-      for (const child of children) {
-        if (child.classList.contains("pad-embed")) {
+        const children = viewEl.querySelectorAll(
+          ".pad-doc > .pad-paragraph, .pad-doc > .pad-embed, .pad-doc > .pad-inline, .pad-doc > .pad-elision"
+        );
+        for (const child of children) {
+          if (
+            child.classList.contains("pad-embed") ||
+            child.classList.contains("pad-inline") ||
+            child.classList.contains("pad-elision")
+          ) {
           try {
             const data = JSON.parse(child.dataset.padEmbed || "");
             if (data?.nodeId) blocks.push(data);
@@ -17749,9 +18153,13 @@
           }
           continue;
         }
-        const area = child.querySelector("textarea");
-        if (!area) continue;
-        blocks.push({ type: "paragraph", content: area.value });
+        const editor = child.querySelector(".pad-editor");
+        if (!editor) continue;
+        const content = padEditorPlainText(editor);
+        const html = sanitizePadHtml(editor.innerHTML);
+        const block = { type: "paragraph", content };
+        if (padHtmlHasMark(html) && content.trim()) block.html = html;
+        blocks.push(block);
       }
       return blocks;
     }
@@ -17782,6 +18190,7 @@
     }
 
     function padKindLabel(block) {
+      if (block.node_type === "Model") return "Model";
       const density = Number(block.density_level);
       if (density === 1) return "Summary";
       if (density === 2) return "Excerpt";
@@ -17790,15 +18199,64 @@
       return "Note";
     }
 
-    function padSnippet(text) {
-      const clean = String(text || "").replace(/\s+/g, " ").trim();
-      if (clean.length <= 140) return clean;
-      return `${clean.slice(0, 137)}…`;
+    function padTaxonomyBucket(node) {
+      const type = node?.node_type || "";
+      if (PROSE_NODE_TYPES.has(type)) return "prose";
+      const density = Number(node?.density_level);
+      if (density === 2) return "excerpt";
+      if (density === 1) return "summary";
+      if (density >= 3) return "source";
+      return "concept";
     }
 
-    function createPadEmbed(block) {
+    function padSourceLabel(sourceId) {
+      if (!sourceId || !sourceSelector) return "";
+      const option = [...sourceSelector.options].find((item) => item.value === sourceId);
+      return option?.textContent?.trim() || "";
+    }
+
+    function padNodeInOpenSource(nodeId) {
+      if (!nodeId || !documentCanvasSourceId) return false;
+      if (nodeId === documentCanvasSourceId) return true;
+      return Boolean(
+        document.querySelector(
+          `#view-source-tree .workspace-card[data-node-id="${CSS.escape(nodeId)}"]`
+        ) || document.getElementById(`excerpt-${nodeId}`)
+      );
+    }
+
+    function paintPadEmbedSource(embed, sourceId) {
+      const existing = embed.querySelector(".pad-embed-source");
+      const label = padSourceLabel(sourceId);
+      if (!label) {
+        existing?.remove();
+        return;
+      }
+      const line = existing || document.createElement("div");
+      line.className = "pad-embed-source";
+      line.textContent = label;
+      if (!existing) embed.appendChild(line);
+    }
+
+    function padSnippet(text, limit = 140) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (clean.length <= limit) return clean;
+      return `${clean.slice(0, limit - 1)}…`;
+    }
+
+    function padIsSubsequence(part, whole) {
+      let index = 0;
+      for (const char of String(part || "")) {
+        index = String(whole || "").indexOf(char, index);
+        if (index < 0) return false;
+        index += 1;
+      }
+      return true;
+    }
+
+    function padReferenceData(block, presentation) {
       const data = {
-        type: "reference",
+        type: presentation === "elision" ? "elision" : presentation === "inline" ? "inline" : "reference",
         nodeId: block.nodeId || block.id,
         title: block.title || "",
         content: block.content || "",
@@ -17806,10 +18264,32 @@
         density_level: block.density_level ?? block.densityLevel ?? null,
         start_offset: Number.isInteger(block.start_offset) ? block.start_offset : null,
         end_offset: Number.isInteger(block.end_offset) ? block.end_offset : null,
+        source_id: block.source_id || block.sourceId || null,
+        presentation,
       };
+      if (typeof block.elision === "string") data.elision = block.elision;
+      if (block.full) data.full = block.full;
+      const sourceNodeId = block.sourceNodeId || block.source_node_id;
+      if (sourceNodeId) data.sourceNodeId = sourceNodeId;
+      return data;
+    }
+
+    function createPadEmbed(block) {
+      const presentation =
+        block.presentation === "elision" || block.presentation === "inline" || block.presentation === "card"
+          ? block.presentation
+          : block.type === "elision"
+            ? "elision"
+            : block.type === "inline"
+              ? "inline"
+              : "card";
+      if (presentation === "elision") return createPadElision(block);
+      if (presentation === "inline") return createPadInline(block);
+      const data = padReferenceData(block, "card");
       const wrap = document.createElement("div");
       wrap.className = "pad-block pad-embed";
       wrap.tabIndex = 0;
+      wrap.id = block.embedId || `pad-embed-${++padEmbedSerial}`;
       wrap.dataset.nodeId = data.nodeId;
       wrap.dataset.padEmbed = JSON.stringify(data);
 
@@ -17823,14 +18303,226 @@
 
       wrap.appendChild(kicker);
       wrap.appendChild(title);
-      const snippet = padSnippet(data.content);
-      if (snippet && snippet !== data.title) {
+      const passage = data.content || "";
+      if (passage && passage !== data.title) {
         const body = document.createElement("div");
         body.className = "pad-embed-text";
-        body.textContent = snippet;
+        body.textContent = passage;
         wrap.appendChild(body);
       }
+      if (data.source_id) paintPadEmbedSource(wrap, data.source_id);
       return wrap;
+    }
+
+    function createPadInline(block) {
+      const data = padReferenceData(block, "inline");
+      const wrap = document.createElement("div");
+      wrap.className = "pad-block pad-inline";
+      wrap.tabIndex = 0;
+      wrap.id = block.embedId || `pad-embed-${++padEmbedSerial}`;
+      wrap.dataset.nodeId = data.nodeId;
+      wrap.dataset.padEmbed = JSON.stringify(data);
+      const mark = document.createElement("mark");
+      mark.className = "pad-inline-text";
+      mark.textContent = data.content || data.title || "";
+      wrap.appendChild(mark);
+      return wrap;
+    }
+
+    const PAD_ELISION_DELETES = new Set([
+      "deleteContentBackward",
+      "deleteContentForward",
+      "deleteByCut",
+      "deleteWordBackward",
+      "deleteWordForward",
+      "deleteSoftLineBackward",
+      "deleteSoftLineForward",
+      "deleteEntireSoftLine",
+      "deleteHardLineBackward",
+      "deleteHardLineForward",
+      "historyUndo",
+      "historyRedo",
+    ]);
+
+    function bindPadElision(wrap, text) {
+      text.addEventListener("beforeinput", (event) => {
+        if (PAD_ELISION_DELETES.has(event.inputType)) return;
+        event.preventDefault();
+      });
+      text.addEventListener("paste", (event) => event.preventDefault());
+      text.addEventListener("drop", (event) => event.preventDefault());
+      text.addEventListener("dragstart", (event) => event.preventDefault());
+      text.addEventListener("input", () => {
+        const data = padBlockData(wrap);
+        if (!data) return;
+        const next = text.textContent || "";
+        const original = data.content || "";
+        if (!padIsSubsequence(next, original)) {
+          text.textContent = typeof data.elision === "string" ? data.elision : original;
+          return;
+        }
+        data.elision = next;
+        wrap.dataset.padEmbed = JSON.stringify(data);
+        const viewEl = wrap.closest(".pad-view");
+        if (viewEl) schedulePadSave(viewEl);
+      });
+      text.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+          const key = event.key.toLowerCase();
+          if (key === "b" || key === "i" || key === "u" || (event.shiftKey && key === "x")) {
+            event.preventDefault();
+          }
+        }
+        if (event.key === "Enter") {
+          event.preventDefault();
+          return;
+        }
+        if (
+          (event.key === "ArrowUp" || event.key === "ArrowDown") &&
+          !event.shiftKey &&
+          !event.altKey &&
+          !event.ctrlKey &&
+          !event.metaKey
+        ) {
+          const edge = padCaretEdge(text);
+          const goingUp = event.key === "ArrowUp";
+          if (edge && (goingUp ? edge.atFirstLine : edge.atLastLine) && movePadFocus(wrap, goingUp ? -1 : 1)) {
+            event.preventDefault();
+          }
+        }
+      });
+    }
+
+    function createPadElision(block) {
+      const original = block.content || block.title || "";
+      let kept = typeof block.elision === "string" ? block.elision : original;
+      if (!padIsSubsequence(kept, original)) kept = original;
+      const data = padReferenceData({ ...block, content: original, elision: kept }, "elision");
+      const wrap = document.createElement("div");
+      wrap.className = "pad-block pad-elision";
+      wrap.id = block.embedId || `pad-embed-${++padEmbedSerial}`;
+      wrap.dataset.nodeId = data.nodeId;
+      wrap.dataset.padEmbed = JSON.stringify(data);
+      const kicker = document.createElement("div");
+      kicker.className = "pad-elision-kicker";
+      kicker.textContent = "Elision";
+      const text = document.createElement("div");
+      text.className = "pad-elision-text";
+      text.contentEditable = "true";
+      text.spellcheck = false;
+      text.setAttribute("role", "textbox");
+      text.setAttribute("aria-multiline", "true");
+      text.setAttribute("aria-label", "Elision. Characters can only be deleted.");
+      text.textContent = kept;
+      wrap.appendChild(kicker);
+      wrap.appendChild(text);
+      bindPadElision(wrap, text);
+      return wrap;
+    }
+
+    function padBlockData(el) {
+      try {
+        return JSON.parse(el?.dataset?.padEmbed || "");
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function padUnitKind(block, data) {
+      if (block.classList.contains("pad-elision") || data.presentation === "elision" || data.type === "elision") {
+        return "Elision";
+      }
+      if (data.full || Number(data.density_level) === 1) return "Summary";
+      if (Number(data.density_level) === 2) return "Excerpt";
+      return padKindLabel(data);
+    }
+
+    function renderPadUnits(viewEl) {
+      const list = viewEl?.querySelector(".pad-units-list");
+      if (!list) return;
+      const openIds = new Set(
+        [...list.querySelectorAll(".pad-unit.is-open")].map((item) => item.dataset.unitId)
+      );
+      list.replaceChildren();
+      const blocks = [
+        ...viewEl.querySelectorAll(".pad-doc > .pad-embed, .pad-doc > .pad-inline, .pad-doc > .pad-elision"),
+      ];
+      if (!blocks.length) {
+        const empty = document.createElement("p");
+        empty.className = "pad-units-empty";
+        empty.textContent = "Excerpts, summaries, and elisions land here.";
+        list.appendChild(empty);
+        return;
+      }
+      for (const block of blocks) {
+        const data = padBlockData(block) || {};
+        const kind = padUnitKind(block, data);
+        const exact = block.classList.contains("pad-elision")
+          ? block.querySelector(".pad-elision-text")?.textContent || data.elision || data.content || ""
+          : data.content || data.title || "";
+        const fullest =
+          data.full && data.full.trim() !== exact.trim()
+            ? data.full
+            : (data.content || "").trim() !== exact.trim()
+              ? data.content
+              : "";
+        const item = document.createElement("div");
+        item.className = "pad-unit";
+        item.dataset.unitId = block.id;
+        if (openIds.has(block.id)) item.classList.add("is-open");
+        const kindEl = document.createElement("span");
+        kindEl.className = `pad-unit-kind is-${kind.toLowerCase()}`;
+        kindEl.textContent = kind;
+        const textEl = document.createElement("span");
+        textEl.className = "pad-unit-text";
+        textEl.textContent = exact || data.title || "Empty unit";
+        item.appendChild(kindEl);
+        item.appendChild(textEl);
+        if (fullest) {
+          const fullEl = document.createElement("div");
+          fullEl.className = "pad-unit-full";
+          fullEl.textContent = fullest;
+          item.appendChild(fullEl);
+        }
+        if (fullest || exact.length > 180) {
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "pad-unit-expand";
+          toggle.textContent = item.classList.contains("is-open") ? "Close" : "Full";
+          toggle.addEventListener("click", (event) => {
+            event.stopPropagation();
+            item.classList.toggle("is-open");
+            toggle.textContent = item.classList.contains("is-open") ? "Close" : "Full";
+          });
+          item.appendChild(toggle);
+        }
+        item.addEventListener("click", () => {
+          block.scrollIntoView({ block: "nearest" });
+          block.classList.add("pad-unit-target");
+          window.setTimeout(() => block.classList.remove("pad-unit-target"), 700);
+          const editable = block.querySelector(".pad-elision-text");
+          if (editable) editable.focus();
+          else block.focus();
+        });
+        item.addEventListener("dblclick", (event) => {
+          if (event.target.closest(".pad-unit-expand")) return;
+          event.preventDefault();
+          inspectPadEmbed(block);
+        });
+        list.appendChild(item);
+      }
+    }
+
+    function replacePadReference(el, data) {
+      const next = createPadEmbed(data);
+      if (el.id) next.id = el.id;
+      el.replaceWith(next);
+      const viewEl = next.closest(".pad-view");
+      if (viewEl) schedulePadSave(viewEl);
+      const editable = next.querySelector(".pad-elision-text");
+      if (editable) focusPadEditor(editable, "end");
+      else next.focus();
+      return next;
     }
 
     function fillPadParagraphs(viewEl, blocks) {
@@ -17838,78 +18530,171 @@
       if (!doc) return;
       doc.replaceChildren();
       const source = (blocks || []).filter((block) => {
-        if (block?.type === "reference" && (block.nodeId || block.node_id)) return true;
+        if (
+          (block?.type === "reference" || block?.type === "inline" || block?.type === "elision") &&
+          (block.nodeId || block.node_id)
+        ) {
+          return true;
+        }
         return block?.type === "paragraph";
       });
       const rows = source.length ? source : [{ type: "paragraph", content: "" }];
       for (const block of rows) {
-        if (block.type === "reference") {
-          doc.appendChild(
-            createPadEmbed({
-              ...block,
-              nodeId: block.nodeId || block.node_id,
-            })
-          );
+        if (block.type === "reference" || block.type === "inline" || block.type === "elision") {
+          const data = {
+            ...block,
+            nodeId: block.nodeId || block.node_id,
+            presentation:
+              block.type === "elision" || block.presentation === "elision"
+                ? "elision"
+                : block.type === "inline" || block.presentation === "inline"
+                  ? "inline"
+                  : "card",
+          };
+          doc.appendChild(createPadEmbed(data));
           continue;
         }
-        const para = createPadParagraph(block.content || "");
+        const para = createPadParagraph(block.content || "", block.html || "");
         doc.appendChild(para);
-        fitPadTextarea(para.querySelector("textarea"));
       }
       if (!doc.querySelector(".pad-paragraph")) {
-        const para = createPadParagraph("");
-        doc.appendChild(para);
-        fitPadTextarea(para.querySelector("textarea"));
+        doc.appendChild(createPadParagraph(""));
       }
       refreshPadPlaceholders(viewEl);
+      hydratePadEmbedSources(viewEl);
+      renderPadUnits(viewEl);
     }
 
-    function insertPadParagraph(viewEl, afterWrap, text) {
+    function insertPadParagraph(viewEl, afterWrap, text, html = "") {
       const doc = viewEl.querySelector(".pad-doc");
-      const para = createPadParagraph(text);
+      const para = createPadParagraph(text, html);
       if (afterWrap?.nextSibling) doc.insertBefore(para, afterWrap.nextSibling);
       else doc.appendChild(para);
-      const area = para.querySelector("textarea");
-      fitPadTextarea(area);
       refreshPadPlaceholders(viewEl);
-      return area;
+      return para.querySelector(".pad-editor");
+    }
+
+    function insertPadEmbed(viewEl, afterWrap, node) {
+      const doc = viewEl.querySelector(".pad-doc");
+      const embed = createPadEmbed(node);
+      if (afterWrap?.nextSibling) doc.insertBefore(embed, afterWrap.nextSibling);
+      else doc.appendChild(embed);
+      let nextEditor = embed.nextElementSibling?.querySelector?.(".pad-editor");
+      if (!nextEditor) nextEditor = insertPadParagraph(viewEl, embed, "");
+      nextEditor.focus();
+      schedulePadSave(viewEl);
+      return embed;
     }
 
     let padNodeCache = null;
     let padPicker = null;
     let padPickerToken = 0;
 
-    function padLinkQuery(area) {
-      const before = area.value.slice(0, area.selectionStart);
+    function padTextBeforeCaret(editor) {
+      const sel = window.getSelection();
+      if (!sel?.rangeCount || !sel.isCollapsed) return null;
+      if (!editor.contains(sel.anchorNode)) return null;
+      const range = sel.getRangeAt(0).cloneRange();
+      range.selectNodeContents(editor);
+      range.setEnd(sel.anchorNode, sel.anchorOffset);
+      return range.toString();
+    }
+
+    function padLinkQuery(editor) {
+      const before = padTextBeforeCaret(editor);
+      if (before == null) return null;
       const match = before.match(/\[\[([^\]\n]*)$/);
       return match ? match[1] : null;
     }
 
-    function padCaretEdge(area) {
-      if (area.selectionStart !== area.selectionEnd) return null;
-      const value = area.value;
-      const start = area.selectionStart;
-      const before = value.slice(0, start);
-      const after = value.slice(start);
+    function padCaretEdge(editor) {
+      const sel = window.getSelection();
+      if (!sel?.isCollapsed || !sel.rangeCount || !editor.contains(sel.anchorNode)) return null;
+      const rects = sel.getRangeAt(0).getClientRects();
+      const box = editor.getBoundingClientRect();
+      if (!rects.length) return { atFirstLine: true, atLastLine: true };
+      const line = parseFloat(getComputedStyle(editor).lineHeight) || 26;
       return {
-        atFirstLine: !before.includes("\n"),
-        atLastLine: !after.includes("\n"),
-        column: before.length - (before.lastIndexOf("\n") + 1),
+        atFirstLine: rects[0].top - box.top < line * 0.75,
+        atLastLine: box.bottom - rects[rects.length - 1].bottom < line * 0.75,
       };
     }
 
-    function focusPadTextarea(area, { edge, column }) {
-      area.focus();
-      const value = area.value;
-      if (edge === "start") {
-        const lineEnd = value.indexOf("\n");
-        const limit = lineEnd === -1 ? value.length : lineEnd;
-        area.setSelectionRange(Math.min(column, limit), Math.min(column, limit));
-        return;
+    function focusPadEditor(editor, edge) {
+      if (!editor) return;
+      editor.focus();
+      const range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(edge !== "end");
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    function focusPadTextarea(editor, { edge }) {
+      focusPadEditor(editor, edge);
+    }
+
+    function deleteCharsBeforeCaret(editor, count) {
+      const sel = window.getSelection();
+      if (!sel?.rangeCount || count <= 0) return;
+      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      const range = sel.getRangeAt(0);
+      let index = nodes.indexOf(range.startContainer);
+      let offset = range.startOffset;
+      if (index < 0) return;
+      let remaining = count;
+      while (remaining > 0 && index >= 0) {
+        const node = nodes[index];
+        const take = Math.min(offset, remaining);
+        if (take > 0) {
+          node.deleteData(offset - take, take);
+          remaining -= take;
+          offset -= take;
+        }
+        if (remaining > 0) {
+          index -= 1;
+          offset = index >= 0 ? nodes[index].data.length : 0;
+        }
       }
-      const lineStart = value.lastIndexOf("\n") + 1;
-      const pos = Math.min(value.length, lineStart + column);
-      area.setSelectionRange(pos, pos);
+      if (index >= 0) {
+        const next = document.createRange();
+        next.setStart(nodes[index], Math.max(0, offset));
+        next.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(next);
+      }
+    }
+
+    function splitPadEditorAtCaret(editor) {
+      const sel = window.getSelection();
+      if (!sel?.rangeCount || !editor.contains(sel.anchorNode)) {
+        return { beforeHtml: sanitizePadHtml(editor.innerHTML), afterHtml: "" };
+      }
+      const range = sel.getRangeAt(0);
+      const before = range.cloneRange();
+      before.selectNodeContents(editor);
+      before.setEnd(range.startContainer, range.startOffset);
+      const after = range.cloneRange();
+      after.selectNodeContents(editor);
+      after.setStart(range.endContainer, range.endOffset);
+      const beforeHolder = document.createElement("div");
+      beforeHolder.appendChild(before.cloneContents());
+      const afterHolder = document.createElement("div");
+      afterHolder.appendChild(after.cloneContents());
+      return {
+        beforeHtml: sanitizePadHtml(beforeHolder.innerHTML),
+        afterHtml: sanitizePadHtml(afterHolder.innerHTML),
+      };
+    }
+
+    function padEditorFromSelection() {
+      const sel = window.getSelection();
+      const node = sel?.anchorNode;
+      const el = node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement;
+      return el?.closest?.(".pad-editor") || null;
     }
 
     function movePadBlock(viewEl, blockEl, direction) {
@@ -17932,31 +18717,27 @@
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return false;
       event.preventDefault();
       closePadPicker();
-      const area = event.target?.matches?.("textarea") ? event.target : null;
-      const start = area ? area.selectionStart : null;
-      const end = area ? area.selectionEnd : null;
+      const editor = event.target?.closest?.(".pad-editor") || null;
       const moved = movePadBlock(viewEl, blockEl, event.key === "ArrowUp" ? -1 : 1);
       if (!moved) return true;
-      if (area) {
-        area.focus();
-        if (start != null && end != null) area.setSelectionRange(start, end);
-      } else {
-        blockEl.focus();
-      }
+      if (editor) editor.focus();
+      else blockEl.focus();
       blockEl.scrollIntoView({ block: "nearest" });
       return true;
     }
 
-    function movePadFocus(fromEl, direction, column) {
+    function movePadFocus(fromEl, direction) {
       const neighbor = direction < 0 ? fromEl.previousElementSibling : fromEl.nextElementSibling;
       if (!neighbor) return false;
-      const area = neighbor.querySelector?.("textarea");
-      if (area) {
-        focusPadTextarea(area, { edge: direction < 0 ? "end" : "start", column });
+      const editor = neighbor.querySelector?.(".pad-editor");
+      if (editor) {
+        focusPadEditor(editor, direction < 0 ? "end" : "start");
         return true;
       }
-      if (neighbor.classList.contains("pad-embed")) {
-        neighbor.focus();
+      if (neighbor.classList.contains("pad-embed") || neighbor.classList.contains("pad-inline") || neighbor.classList.contains("pad-elision")) {
+        const editable = neighbor.querySelector(".pad-elision-text");
+        if (editable) focusPadEditor(editable, direction < 0 ? "end" : "start");
+        else neighbor.focus();
         return true;
       }
       return false;
@@ -17982,6 +18763,7 @@
       if (!el) return;
       el.hidden = true;
       el.classList.add("hidden");
+      el.classList.remove("pad-picker-window");
       el.replaceChildren();
     }
 
@@ -18011,11 +18793,20 @@
       return padNodeCache;
     }
 
-    function filterPadNodes(nodes, query, excludeId) {
+    function filterPadNodes(nodes, query, excludeId, filters, limit) {
       const q = query.trim().toLowerCase();
+      const sourceId = filters?.sourceId || "";
+      const kind = filters?.kind || "";
+      const density = filters?.density || "";
       const ranked = [];
       for (const node of nodes) {
         if (excludeId && node.id === excludeId) continue;
+        if (sourceId && node.source_id !== sourceId) continue;
+        if (kind && padTaxonomyBucket(node) !== kind) continue;
+        const nodeDensity = Number(node.density_level);
+        if (density === "1" && nodeDensity !== 1) continue;
+        if (density === "2" && nodeDensity !== 2) continue;
+        if (density === "3" && !(nodeDensity >= 3)) continue;
         const title = (node.title || "").toLowerCase();
         const content = (node.content || "").toLowerCase();
         if (q && !title.includes(q) && !content.includes(q)) continue;
@@ -18023,12 +18814,103 @@
         ranked.push({ node, rank });
       }
       ranked.sort((a, b) => a.rank - b.rank || (a.node.title || "").localeCompare(b.node.title || ""));
-      return ranked.slice(0, 8).map((item) => item.node);
+      return ranked.slice(0, limit).map((item) => item.node);
+    }
+
+    function padPickerFilters() {
+      return padPicker?.filters || { sourceId: "", kind: "", density: "" };
+    }
+
+    function renderPadPickerFilters(parent) {
+      const filters = padPickerFilters();
+      const bar = document.createElement("div");
+      bar.className = "pad-picker-filters";
+
+      const sourceLabel = document.createElement("label");
+      sourceLabel.textContent = "Source";
+      const sourceSelect = document.createElement("select");
+      sourceSelect.dataset.padFilter = "source";
+      const sourceAll = document.createElement("option");
+      sourceAll.value = "";
+      sourceAll.textContent = "All sources";
+      sourceSelect.appendChild(sourceAll);
+      for (const option of sourceSelector?.options || []) {
+        if (!option.value) continue;
+        const item = document.createElement("option");
+        item.value = option.value;
+        item.textContent = option.textContent;
+        sourceSelect.appendChild(item);
+      }
+      sourceSelect.value = filters.sourceId;
+      sourceLabel.appendChild(sourceSelect);
+
+      const typeLabel = document.createElement("label");
+      typeLabel.textContent = "Type";
+      const typeSelect = document.createElement("select");
+      typeSelect.dataset.padFilter = "kind";
+      for (const [value, label] of [
+        ["", "All types"],
+        ["excerpt", "Excerpts"],
+        ["summary", "Summaries"],
+        ["prose", "Prose"],
+        ["concept", "Concepts"],
+        ["source", "Sources"],
+      ]) {
+        const item = document.createElement("option");
+        item.value = value;
+        item.textContent = label;
+        typeSelect.appendChild(item);
+      }
+      typeSelect.value = filters.kind;
+      typeLabel.appendChild(typeSelect);
+
+      const densityLabel = document.createElement("label");
+      densityLabel.textContent = "Density";
+      const densitySelect = document.createElement("select");
+      densitySelect.dataset.padFilter = "density";
+      for (const [value, label] of [
+        ["", "All densities"],
+        ["1", "1 Summary"],
+        ["2", "2 Excerpt"],
+        ["3", "3+ Source"],
+      ]) {
+        const item = document.createElement("option");
+        item.value = value;
+        item.textContent = label;
+        densitySelect.appendChild(item);
+      }
+      densitySelect.value = filters.density;
+      densityLabel.appendChild(densitySelect);
+
+      for (const select of [sourceSelect, typeSelect, densitySelect]) {
+        select.addEventListener("change", () => {
+          if (!padPicker) return;
+          padPicker.filters = {
+            sourceId: sourceSelect.value,
+            kind: typeSelect.value,
+            density: densitySelect.value,
+          };
+          padPicker.index = 0;
+          padPicker.results = filterPadNodes(
+            padPicker.nodes || [],
+            padPicker.query,
+            padPicker.viewEl?.dataset.padDocId || "",
+            padPicker.filters,
+            40
+          );
+          renderPadPicker();
+        });
+      }
+
+      bar.append(sourceLabel, typeLabel, densityLabel);
+      parent.appendChild(bar);
     }
 
     function renderPadPicker() {
       const el = ensurePadPicker();
       el.replaceChildren();
+      el.classList.toggle("pad-picker-window", Boolean(padPicker.expanded));
+      if (padPicker.expanded) renderPadPickerFilters(el);
       if (!padPicker.results.length) {
         const empty = document.createElement("div");
         empty.className = "pad-picker-empty";
@@ -18065,6 +18947,27 @@
         });
         el.appendChild(button);
       });
+      if (!padPicker.expanded) {
+        const expand = document.createElement("button");
+        expand.type = "button";
+        expand.className = "pad-picker-expand";
+        expand.textContent = "Filter by source, type, and density";
+        expand.addEventListener("mousedown", (mouseEvent) => mouseEvent.preventDefault());
+        expand.addEventListener("click", () => {
+          if (!padPicker) return;
+          padPicker.expanded = true;
+          padPicker.filters = padPicker.filters || { sourceId: "", kind: "", density: "" };
+          padPicker.results = filterPadNodes(
+            padPicker.nodes || [],
+            padPicker.query,
+            padPicker.viewEl?.dataset.padDocId || "",
+            padPicker.filters,
+            40
+          );
+          renderPadPicker();
+        });
+        el.appendChild(expand);
+      }
       el.hidden = false;
       el.classList.remove("hidden");
       const active = el.querySelector(".is-active");
@@ -18072,70 +18975,65 @@
       positionPadPicker(padPicker.area);
     }
 
-    async function refreshPadPicker(viewEl, area, mode, query) {
+    async function refreshPadPicker(viewEl, area, mode, query, options = {}) {
       const token = ++padPickerToken;
+      const expanded = options.expanded ?? padPicker?.expanded ?? false;
+      const filters = options.filters || padPicker?.filters || { sourceId: "", kind: "", density: "" };
       let nodes;
       try {
-        nodes = await loadPadSearchNodes();
+        nodes = await annotatePadNodeSources(await loadPadSearchNodes());
       } catch (err) {
         if (token !== padPickerToken) return;
         showStatus(err.message || "Could not search nodes", true);
         return;
       }
       if (token !== padPickerToken) return;
+      const limit = expanded ? 40 : 8;
       padPicker = {
         viewEl,
         area,
         mode,
         query,
+        expanded,
+        filters,
+        nodes,
         index: 0,
-        results: filterPadNodes(nodes, query, viewEl.dataset.padDocId || ""),
+        results: filterPadNodes(nodes, query, viewEl.dataset.padDocId || "", filters, limit),
       };
       renderPadPicker();
     }
 
-    function choosePadPicker(index) {
+    async function choosePadPicker(index) {
       const state = padPicker;
       if (!state) return;
       const node = state.results[index];
       if (!node) return;
       const { viewEl, area, mode } = state;
       if (mode === "wiki" && area) {
-        const before = area.value.slice(0, area.selectionStart);
-        const match = before.match(/\[\[([^\]\n]*)$/);
-        if (match) {
-          const cut = area.selectionStart - match[0].length;
-          area.value = area.value.slice(0, cut) + area.value.slice(area.selectionStart);
-          fitPadTextarea(area);
-        }
+        const query = padLinkQuery(area);
+        if (query != null) deleteCharsBeforeCaret(area, query.length + 2);
+        refreshPadEditorEmpty(area);
       }
       closePadPicker();
-      const anchor = area?.closest(".pad-paragraph") || area?.closest(".pad-embed");
-      const embed = createPadEmbed(node);
-      const doc = viewEl.querySelector(".pad-doc");
-      if (anchor?.nextSibling) doc.insertBefore(embed, anchor.nextSibling);
-      else doc.appendChild(embed);
-      let nextArea = embed.nextElementSibling?.querySelector?.("textarea");
-      if (!nextArea) nextArea = insertPadParagraph(viewEl, embed, "");
-      nextArea.focus();
-      schedulePadSave(viewEl);
+      const sourced = await attachPadSource(node);
+      const anchor = area?.closest(".pad-paragraph, .pad-embed, .pad-inline, .pad-elision");
+      insertPadEmbed(viewEl, anchor, sourced);
     }
 
     function handlePadEmbedKeydown(viewEl, event) {
-      const embed = event.target.closest(".pad-embed");
+      const embed = event.target.closest(".pad-embed, .pad-inline, .pad-elision");
       if (!embed) return;
       if (tryMovePadBlock(viewEl, event, embed)) return;
       if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
         const direction = event.key === "ArrowUp" ? -1 : 1;
-        movePadFocus(embed, direction, 0);
+        movePadFocus(embed, direction);
         return;
       }
       if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
         const next = insertPadParagraph(viewEl, embed, "");
-        next.focus();
-        next.setSelectionRange(0, 0);
+        focusPadEditor(next, "start");
         schedulePadSave(viewEl);
         return;
       }
@@ -18144,26 +19042,55 @@
         const neighbor = embed.previousElementSibling || embed.nextElementSibling;
         embed.remove();
         if (neighbor?.querySelector) {
-          const area = neighbor.querySelector("textarea");
-          if (area) focusPadTextarea(area, { edge: "end", column: 0 });
+          const editor = neighbor.querySelector(".pad-editor");
+          if (editor) focusPadEditor(editor, "end");
           else neighbor.focus();
         }
         schedulePadSave(viewEl);
       }
     }
 
+    function applyPadFormat(command) {
+      const editor = padEditorFromSelection();
+      if (!editor) return;
+      editor.focus();
+      const exec = command === "strike" ? "strikeThrough" : command;
+      document.execCommand(exec, false, null);
+      refreshPadEditorEmpty(editor);
+      const viewEl = editor.closest(".pad-view");
+      if (viewEl) schedulePadSave(viewEl);
+    }
+
     function handlePadKeydown(viewEl, event) {
-      const area = event.target;
-      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        refreshPadPicker(viewEl, area, "hotkey", "");
-        return;
+      const editor = event.target.closest?.(".pad-editor") || event.target;
+      if (!editor.classList?.contains("pad-editor")) return;
+
+      if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+        const key = event.key.toLowerCase();
+        if (key === "k") {
+          event.preventDefault();
+          event.stopPropagation();
+          refreshPadPicker(viewEl, editor, "hotkey", "");
+          return;
+        }
+        if (key === "b" || key === "i") {
+          event.preventDefault();
+          event.stopPropagation();
+          applyPadFormat(key === "b" ? "bold" : "italic");
+          return;
+        }
+        if (event.shiftKey && key === "x") {
+          event.preventDefault();
+          event.stopPropagation();
+          applyPadFormat("strike");
+          return;
+        }
       }
 
-      const paragraph = area.closest(".pad-paragraph");
+      const paragraph = editor.closest(".pad-paragraph");
       if (paragraph && tryMovePadBlock(viewEl, event, paragraph)) return;
 
-      if (padPicker && padPicker.area === area) {
+      if (padPicker && padPicker.area === editor) {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           if (!padPicker.results.length) return;
@@ -18172,7 +19099,7 @@
           renderPadPicker();
           return;
         }
-        if (event.key === "Enter") {
+        if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();
           choosePadPicker(padPicker.index);
           return;
@@ -18185,11 +19112,11 @@
       }
 
       if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
-        const edge = padCaretEdge(area);
-        const wrap = area.closest(".pad-paragraph");
+        const edge = padCaretEdge(editor);
+        const wrap = editor.closest(".pad-paragraph");
         const goingUp = event.key === "ArrowUp";
         if (edge && wrap && (goingUp ? edge.atFirstLine : edge.atLastLine)) {
-          if (movePadFocus(wrap, goingUp ? -1 : 1, edge.column)) {
+          if (movePadFocus(wrap, goingUp ? -1 : 1)) {
             event.preventDefault();
             closePadPicker();
           }
@@ -18197,34 +19124,38 @@
         return;
       }
 
-      if (event.key === "Enter" && !event.shiftKey) {
+      if (event.key === "Enter" && event.shiftKey) {
         event.preventDefault();
-        const before = area.value.slice(0, area.selectionStart);
-        const after = area.value.slice(area.selectionEnd);
-        area.value = before;
-        fitPadTextarea(area);
-        const next = insertPadParagraph(viewEl, area.closest(".pad-paragraph"), after);
-        next.focus();
-        next.setSelectionRange(0, 0);
+        document.execCommand("insertLineBreak");
         schedulePadSave(viewEl);
         return;
       }
 
-      if (
-        event.key === "Backspace" &&
-        area.selectionStart === 0 &&
-        area.selectionEnd === 0 &&
-        area.value === ""
-      ) {
-        const wrap = area.closest(".pad-paragraph");
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        const parts = splitPadEditorAtCaret(editor);
+        editor.innerHTML = parts.beforeHtml;
+        refreshPadEditorEmpty(editor);
+        const next = insertPadParagraph(viewEl, editor.closest(".pad-paragraph"), "", parts.afterHtml);
+        focusPadEditor(next, "start");
+        schedulePadSave(viewEl);
+        return;
+      }
+
+      if (event.key === "Backspace" && padEditorIsEmpty(editor)) {
+        const wrap = editor.closest(".pad-paragraph");
         const doc = viewEl.querySelector(".pad-doc");
         if (doc.querySelectorAll(".pad-paragraph").length < 2) return;
         event.preventDefault();
-        const previous = wrap.previousElementSibling;
+        const neighbor = previous || wrap.nextElementSibling;
         wrap.remove();
         refreshPadPlaceholders(viewEl);
-        if (previous?.classList.contains("pad-embed")) previous.focus();
-        else previous?.querySelector("textarea") && focusPadTextarea(previous.querySelector("textarea"), { edge: "end", column: 0 });
+        if (neighbor?.classList.contains("pad-embed") || neighbor?.classList.contains("pad-inline") || neighbor?.classList.contains("pad-elision")) {
+          const editable = neighbor.querySelector(".pad-elision-text");
+          if (editable) focusPadEditor(editable, "end");
+          else neighbor.focus();
+        }
+        else focusPadEditor(neighbor?.querySelector(".pad-editor"), "end");
         schedulePadSave(viewEl);
       }
     }
@@ -18236,29 +19167,685 @@
         updatePadTabTitle(viewEl);
         schedulePadSave(viewEl);
       });
+      viewEl.querySelectorAll("[data-pad-format]").forEach((button) => {
+        button.addEventListener("mousedown", (event) => event.preventDefault());
+        button.addEventListener("click", () => applyPadFormat(button.dataset.padFormat));
+      });
+      viewEl.querySelector(".pad-search-btn")?.addEventListener("mousedown", (event) => event.preventDefault());
+      viewEl.querySelector(".pad-search-btn")?.addEventListener("click", () => {
+        const editor =
+          padEditorFromSelection() ||
+          viewEl.querySelector(".pad-editor");
+        refreshPadPicker(viewEl, editor, "hotkey", "", { expanded: true });
+      });
+      viewEl.querySelector(".pad-back-btn")?.addEventListener("click", () => {
+        returnFromPadInspect();
+      });
       doc?.addEventListener("input", (event) => {
-        if (!event.target.matches("textarea")) return;
-        fitPadTextarea(event.target);
-        const query = padLinkQuery(event.target);
+        const editor = event.target.closest?.(".pad-editor");
+        if (!editor || !doc.contains(editor)) return;
+        refreshPadEditorEmpty(editor);
+        const query = padLinkQuery(editor);
         if (query !== null) {
-          refreshPadPicker(viewEl, event.target, "wiki", query);
-        } else if (padPicker?.mode === "wiki" && padPicker.area === event.target) {
+          refreshPadPicker(viewEl, editor, "wiki", query);
+        } else if (padPicker?.mode === "wiki" && padPicker.area === editor) {
           closePadPicker();
         }
         schedulePadSave(viewEl);
       });
+      doc?.addEventListener("paste", (event) => {
+        handlePadPaste(viewEl, event);
+      });
+      doc?.addEventListener("dragover", (event) => {
+        if (!padDragHasNode(event.dataTransfer)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      });
+      doc?.addEventListener("drop", (event) => {
+        handlePadNodeDrop(viewEl, event);
+      });
+      doc?.addEventListener("dblclick", (event) => {
+        const embed = event.target.closest?.(".pad-embed, .pad-inline, .pad-elision");
+        if (!embed || !doc.contains(embed)) return;
+        event.preventDefault();
+        inspectPadEmbed(embed);
+      });
+      doc?.addEventListener("contextmenu", (event) => {
+        const embed = event.target.closest?.(".pad-embed, .pad-inline, .pad-elision");
+        const editor = event.target.closest?.(".pad-editor");
+        if (!embed && !editor) return;
+        event.preventDefault();
+        showPadMenu(viewEl, event, { embed, editor });
+      });
       doc?.addEventListener("keydown", (event) => {
-        if (event.target.matches?.("textarea")) {
+        if (event.target.closest?.(".pad-editor")) {
           handlePadKeydown(viewEl, event);
           return;
         }
-        if (event.target.classList?.contains("pad-embed")) {
+        if (event.target.classList?.contains("pad-embed") || event.target.classList?.contains("pad-inline") || event.target.classList?.contains("pad-elision")) {
           handlePadEmbedKeydown(viewEl, event);
         }
       });
     }
 
+    function pushPadMap(map, key, value) {
+      const list = map.get(key);
+      if (list) list.push(value);
+      else map.set(key, [value]);
+    }
+
+    async function ensurePadSourceIndex() {
+      if (padSourceIndex) return padSourceIndex;
+      const res = await fetch(`${API_BASE}/api/graph`);
+      if (!res.ok) throw new Error("Could not load sources for the pad");
+      const graph = await res.json();
+      const density = new Map();
+      const outgoing = new Map();
+      const incoming = new Map();
+      for (const node of graph.nodes || []) {
+        density.set(node.data?.id, Number(node.data?.density));
+      }
+      for (const edge of graph.edges || []) {
+        const from = edge.data?.source;
+        const to = edge.data?.target;
+        const rel = edge.data?.label;
+        if (!from || !to || !rel) continue;
+        pushPadMap(outgoing, from, { to, rel });
+        pushPadMap(incoming, to, { from, rel });
+      }
+      const cache = new Map();
+      const sourceOf = (nodeId) => {
+        if (!nodeId) return null;
+        if (cache.has(nodeId)) return cache.get(nodeId);
+        if (padNodeInOpenSource(nodeId)) {
+          cache.set(nodeId, documentCanvasSourceId);
+          return documentCanvasSourceId;
+        }
+        const ownDensity = density.get(nodeId);
+        if (ownDensity === 3 || ownDensity === 4) {
+          cache.set(nodeId, nodeId);
+          return nodeId;
+        }
+        const seen = new Set();
+        const queue = [nodeId];
+        let found = null;
+        while (queue.length) {
+          const id = queue.shift();
+          if (!id || seen.has(id)) continue;
+          seen.add(id);
+          for (const edge of incoming.get(id) || []) {
+            if (edge.rel !== "CONTAINS") continue;
+            const parentDensity = density.get(edge.from);
+            if (parentDensity === 3 || parentDensity === 4) {
+              found = edge.from;
+              break;
+            }
+            queue.push(edge.from);
+          }
+          if (found) break;
+          for (const edge of outgoing.get(id) || []) {
+            if (edge.rel === "SUMMARIZES" || edge.rel === "CONTAINS") queue.push(edge.to);
+          }
+          for (const edge of incoming.get(id) || []) {
+            if (edge.rel === "SUMMARIZES") queue.push(edge.from);
+          }
+        }
+        cache.set(nodeId, found);
+        return found;
+      };
+      padSourceIndex = {
+        sourceOf,
+        remember(nodeId, sourceId) {
+          cache.set(nodeId, sourceId || null);
+        },
+      };
+      return padSourceIndex;
+    }
+
+    async function resolvePadNodeSourceId(nodeId) {
+      if (padNodeInOpenSource(nodeId)) return documentCanvasSourceId;
+      try {
+        const index = await ensurePadSourceIndex();
+        return index.sourceOf(nodeId);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function annotatePadNodeSources(nodes) {
+      let index = null;
+      try {
+        index = await ensurePadSourceIndex();
+      } catch (_) {
+        index = null;
+      }
+      return nodes.map((node) => {
+        if (node.source_id) return node;
+        const sourceId =
+          (padNodeInOpenSource(node.id) ? documentCanvasSourceId : null) ||
+          index?.sourceOf(node.id) ||
+          null;
+        return sourceId ? { ...node, source_id: sourceId } : node;
+      });
+    }
+
+    async function attachPadSource(node) {
+      const nodeId = node.id || node.nodeId;
+      if (node.source_id || node.sourceId) return { ...node, source_id: node.source_id || node.sourceId };
+      const sourceId = await resolvePadNodeSourceId(nodeId);
+      return sourceId ? { ...node, source_id: sourceId } : node;
+    }
+
+    async function hydratePadEmbedSources(viewEl) {
+      const embeds = [...viewEl.querySelectorAll(".pad-doc > .pad-embed, .pad-doc > .pad-inline, .pad-doc > .pad-elision")];
+      let changed = false;
+      for (const embed of embeds) {
+        let data;
+        try {
+          data = JSON.parse(embed.dataset.padEmbed || "");
+        } catch (_) {
+          continue;
+        }
+        if (!data?.nodeId) continue;
+        if (data.source_id) {
+          if (!embed.classList.contains("pad-elision")) paintPadEmbedSource(embed, data.source_id);
+          continue;
+        }
+        const sourceId = await resolvePadNodeSourceId(data.nodeId);
+        if (!sourceId) continue;
+        data.source_id = sourceId;
+        embed.dataset.padEmbed = JSON.stringify(data);
+        if (!embed.classList.contains("pad-elision")) paintPadEmbedSource(embed, sourceId);
+        changed = true;
+      }
+      if (changed) schedulePadSave(viewEl);
+    }
+
+    function syncPadBackButtons() {
+      document.querySelectorAll(".pad-back-btn").forEach((button) => {
+        const view = button.closest(".pad-view");
+        const show = padInspectReturn && view?.id === padInspectReturn.padViewId;
+        button.classList.toggle("hidden", !show);
+      });
+    }
+
+    async function inspectPadEmbed(embed) {
+      let data;
+      try {
+        data = JSON.parse(embed.dataset.padEmbed || "");
+      } catch (_) {
+        return;
+      }
+      if (!data?.nodeId) return;
+      const viewEl = embed.closest(".pad-view");
+      padInspectReturn = {
+        sourceId: documentCanvasSourceId,
+        embedId: embed.id,
+        padViewId: viewEl?.id || "",
+      };
+      syncPadBackButtons();
+      closePadMenu();
+      let sourceId = data.source_id || null;
+      if (!sourceId) sourceId = await resolvePadNodeSourceId(data.nodeId);
+      if (sourceId && sourceId !== data.source_id) {
+        data.source_id = sourceId;
+        embed.dataset.padEmbed = JSON.stringify(data);
+        paintPadEmbedSource(embed, sourceId);
+        if (viewEl) schedulePadSave(viewEl);
+      }
+      if (sourceId && sourceId !== documentCanvasSourceId) {
+        await initDocumentCanvas(sourceId);
+      }
+      activateWorkspaceNode(data.nodeId);
+      showStatus("Showing the passage. Back returns to the pad.");
+    }
+
+    async function returnFromPadInspect() {
+      const back = padInspectReturn;
+      padInspectReturn = null;
+      syncPadBackButtons();
+      if (!back) return;
+      if (back.sourceId && back.sourceId !== documentCanvasSourceId) {
+        await initDocumentCanvas(back.sourceId);
+      }
+      const embed = back.embedId ? document.getElementById(back.embedId) : null;
+      if (embed) {
+        embed.focus();
+        embed.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function ensurePadMenu() {
+      let menu = document.getElementById("pad-menu");
+      if (menu) return menu;
+      menu = document.createElement("div");
+      menu.id = "pad-menu";
+      menu.className = "pad-menu hidden";
+      menu.hidden = true;
+      document.body.appendChild(menu);
+      return menu;
+    }
+
+    function closePadMenu() {
+      const menu = document.getElementById("pad-menu");
+      if (!menu) return;
+      menu.hidden = true;
+      menu.classList.add("hidden");
+      menu.replaceChildren();
+    }
+
+    function padDragHasNode(dataTransfer) {
+      const types = [...(dataTransfer?.types || [])];
+      return (
+        types.includes("application/x-internalize-node") ||
+        types.includes("application/x-internalize-nodes")
+      );
+    }
+
+    async function padNodeForDrop(entry) {
+      const nodeId = entry?.nodeId;
+      if (!nodeId) return null;
+      let node = getNodeById(nodeId);
+      if (!node?.content || node.content === nodeId) {
+        try {
+          const res = await fetch(`${API_BASE}/api/nodes/${encodeURIComponent(nodeId)}`);
+          if (res.ok) {
+            node = await res.json();
+            if (node?.id) workspaceNodeMap.set(node.id, node);
+          }
+        } catch (_) {
+          node = node || null;
+        }
+      }
+      const dragged = entry.text && entry.text !== nodeId ? entry.text : "";
+      const content =
+        node?.content && node.content !== nodeId ? node.content : dragged || node?.title || "";
+      const title =
+        node?.title && node.title !== nodeId ? node.title : content.slice(0, 80) || "Untitled";
+      return attachPadSource({
+        id: nodeId,
+        title,
+        content,
+        node_type: node?.node_type || "",
+        density_level: node?.density_level ?? null,
+        start_offset: Number.isInteger(node?.start_offset) ? node.start_offset : null,
+        end_offset: Number.isInteger(node?.end_offset) ? node.end_offset : null,
+      });
+    }
+
+    function clearPadEditorIfNodeId(editor, nodeId) {
+      if (!editor || !nodeId) return;
+      const plain = padEditorPlainText(editor).trim();
+      if (plain !== nodeId) return;
+      editor.textContent = "";
+      refreshPadEditorEmpty(editor);
+    }
+
+    async function handlePadNodeDrop(viewEl, event) {
+      if (!padDragHasNode(event.dataTransfer)) return;
+      const entries = resolveSynthesisDropEntries(event.dataTransfer);
+      if (!entries.length) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const anchor =
+        event.target.closest?.(".pad-paragraph, .pad-embed, .pad-inline, .pad-elision") ||
+        viewEl.querySelector(".pad-doc > :last-child");
+      clearPadEditorIfNodeId(event.target.closest?.(".pad-editor"), entries[0]?.nodeId);
+      let after = anchor;
+      const editor = event.target.closest?.(".pad-editor");
+      if (editor && padEditorIsEmpty(editor)) {
+        const para = editor.closest(".pad-paragraph");
+        const doc = viewEl.querySelector(".pad-doc");
+        const occupied = doc?.querySelectorAll(".pad-paragraph, .pad-embed, .pad-inline, .pad-elision").length || 0;
+        if (para && occupied > 1) {
+          if (after === para) after = para.previousElementSibling;
+          para.remove();
+        }
+      }
+      for (const entry of entries) {
+        const node = await padNodeForDrop(entry);
+        if (!node?.content && !node?.title) continue;
+        const embed = insertPadEmbed(viewEl, after, node);
+        after = embed;
+      }
+    }
+
+    async function summarizePadReference(viewEl, el) {
+      const data = padBlockData(el);
+      const original = (data?.content || data?.title || "").trim();
+      const kept = el.classList.contains("pad-elision")
+        ? (el.querySelector(".pad-elision-text")?.textContent || data?.elision || original).trim()
+        : original;
+      if (!data?.nodeId || !kept) {
+        showStatus("Nothing to summarize.", true);
+        return;
+      }
+      const summaryId = await saveRecursiveSummaryFromExcerptCard(
+        kept,
+        { parentId: data.nodeId },
+        null,
+        { enterInlineEdit: false }
+      );
+      if (!summaryId) return;
+      const summary = await padNodeForDrop({ nodeId: summaryId, text: kept });
+      if (!summary) return;
+      replacePadReference(el, {
+        ...summary,
+        presentation: "card",
+        full: data.full || original,
+        sourceNodeId: data.sourceNodeId || data.nodeId,
+      });
+    }
+
+    function showPadMenu(viewEl, event, { embed, editor }) {
+      const menu = ensurePadMenu();
+      menu.replaceChildren();
+      const add = (label, action) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("mousedown", (mouseEvent) => mouseEvent.preventDefault());
+        button.addEventListener("click", () => {
+          closePadMenu();
+          action();
+        });
+        menu.appendChild(button);
+      };
+      if (embed) {
+        const data = padBlockData(embed) || {};
+        const elision = embed.classList.contains("pad-elision");
+        const inline = embed.classList.contains("pad-inline");
+        add("Inspect", () => inspectPadEmbed(embed));
+        if (!inline) {
+          add("Inline highlight", () => {
+            replacePadReference(embed, { ...data, presentation: "inline" });
+          });
+        }
+        if (!elision) {
+          add("Elide", () => {
+            replacePadReference(embed, { ...data, presentation: "elision" });
+          });
+        }
+        if (inline || elision) {
+          add("Show as card", () => {
+            replacePadReference(embed, { ...data, presentation: "card" });
+          });
+        }
+        add("Summarize", () => summarizePadReference(viewEl, embed));
+      }
+      if (editor) {
+        add("Bold", () => applyPadFormat("bold"));
+        add("Italic", () => applyPadFormat("italic"));
+        add("Strike", () => applyPadFormat("strike"));
+      }
+      menu.hidden = false;
+      menu.classList.remove("hidden");
+      menu.style.left = `${Math.max(8, event.clientX)}px`;
+      menu.style.top = `${Math.max(8, event.clientY)}px`;
+    }
+
+    function padClipNodeFromId(nodeId, text) {
+      const node = getNodeById(nodeId) || {};
+      const plain = text || node.content || node.title || "";
+      return {
+        nodeId,
+        title: node.title || "",
+        content: node.content || plain,
+        node_type: node.node_type || "",
+        density_level: node.density_level ?? null,
+        start_offset: Number.isInteger(node.start_offset) ? node.start_offset : null,
+        end_offset: Number.isInteger(node.end_offset) ? node.end_offset : null,
+        source_id: padNodeInOpenSource(nodeId) ? documentCanvasSourceId : null,
+        text: plain,
+      };
+    }
+
+    function rememberPadClipFromBlocks(blocks, text) {
+      const nodes = [];
+      for (const block of blocks || []) {
+        const nodeId = block.dataset?.nodeId?.trim();
+        if (!nodeId) continue;
+        nodes.push(padClipNodeFromId(nodeId));
+      }
+      padInternalClip = nodes.length ? { kind: "nodes", nodes, text } : null;
+    }
+
+    function rememberPadClipFromNode(nodeId, text) {
+      if (!nodeId) {
+        padInternalClip = null;
+        return;
+      }
+      const node = padClipNodeFromId(nodeId, text);
+      padInternalClip = { kind: "node", ...node, text: text || node.text };
+    }
+
+    function padCopyPayloadFromSelection() {
+      const selection = window.getSelection();
+      if (!selection?.rangeCount) return null;
+      const text = selection.toString().trim();
+      if (!text) return null;
+      const range = selection.getRangeAt(0);
+      if (!isRangeInsideDocBody(range)) return null;
+      const anchor =
+        range.startContainer.nodeType === Node.TEXT_NODE
+          ? range.startContainer.parentElement
+          : range.startContainer;
+      const highlight = anchor?.closest?.(".excerpt-highlight");
+      if (highlight?.id?.startsWith("excerpt-")) {
+        const nodeId = highlight.id.slice("excerpt-".length);
+        const node = padClipNodeFromId(nodeId, text);
+        return { kind: "node", ...node, text, source_id: documentCanvasSourceId };
+      }
+      const offsets = getRangeTextOffsetsInSourceText(range);
+      return {
+        kind: "selection",
+        text,
+        sourceId: documentCanvasSourceId,
+        start_offset: offsets?.start_offset ?? null,
+        end_offset: offsets?.end_offset ?? null,
+      };
+    }
+
+    function readPadPastePayload(event) {
+      const raw = event.clipboardData?.getData("application/x-internalize-pad") || "";
+      if (raw) {
+        try {
+          return JSON.parse(raw);
+        } catch (_) {
+          /* fall through to the in-memory clip */
+        }
+      }
+      const text = event.clipboardData?.getData("text/plain") || "";
+      if (padInternalClip && text === padInternalClip.text) return padInternalClip;
+      return null;
+    }
+
+    function findOpenExcerptAtOffsets(sourceId, start, end) {
+      if (!sourceId || sourceId !== documentCanvasSourceId) return null;
+      if (!Number.isInteger(start) || !Number.isInteger(end)) return null;
+      for (const node of workspaceNodeMap.values()) {
+        if (
+          Number(node.density_level) === 2 &&
+          node.start_offset === start &&
+          node.end_offset === end
+        ) {
+          return { ...node, source_id: sourceId };
+        }
+      }
+      return null;
+    }
+
+    async function createExcerptForPad(payload) {
+      const text = (payload.text || "").trim();
+      const sourceId = payload.sourceId || payload.source_id;
+      if (!text || !sourceId) return null;
+      const existing = findOpenExcerptAtOffsets(sourceId, payload.start_offset, payload.end_offset);
+      if (existing) return existing;
+      const title = autoExcerptTitle(text);
+      const body = {
+        title,
+        content: text,
+        density_level: 2,
+        significance: 1.0,
+        origin: "human",
+      };
+      if (Number.isInteger(payload.start_offset)) body.start_offset = payload.start_offset;
+      if (Number.isInteger(payload.end_offset)) body.end_offset = payload.end_offset;
+      const nodeRes = await fetch(`${API_BASE}/api/nodes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!nodeRes.ok) {
+        const errBody = await nodeRes.json().catch(() => ({}));
+        throw new Error(errBody.detail || "Could not save the excerpt");
+      }
+      const created = await nodeRes.json();
+      const edgeRes = await fetch(`${API_BASE}/api/edges`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source_id: sourceId,
+          target_id: created.node_id,
+          relationship_type: "CONTAINS",
+          strength: 1.0,
+          origin: "human",
+        }),
+      });
+      if (!edgeRes.ok) {
+        const errBody = await edgeRes.json().catch(() => ({}));
+        throw new Error(errBody.detail || "Could not link the excerpt");
+      }
+      padNodeCache = null;
+      padSourceIndex?.remember(created.node_id, sourceId);
+      const node = {
+        id: created.node_id,
+        title,
+        content: text,
+        density_level: 2,
+        node_type: "Concept",
+        source_id: sourceId,
+        start_offset: Number.isInteger(payload.start_offset) ? payload.start_offset : null,
+        end_offset: Number.isInteger(payload.end_offset) ? payload.end_offset : null,
+      };
+      if (sourceId === documentCanvasSourceId) {
+        await initDocumentCanvas(sourceId);
+      }
+      return node;
+    }
+
+    async function nodesFromPadClip(payload) {
+      if (!payload) return [];
+      if (payload.kind === "selection") {
+        const node = await createExcerptForPad(payload);
+        return node ? [node] : [];
+      }
+      const records = payload.kind === "nodes" ? payload.nodes : [payload];
+      const nodes = [];
+      for (const record of records) {
+        if (!record?.nodeId) continue;
+        let node = getNodeById(record.nodeId);
+        if (!node || !node.content) {
+          try {
+            const res = await fetch(`${API_BASE}/api/nodes/${encodeURIComponent(record.nodeId)}`);
+            if (res.ok) node = await res.json();
+          } catch (_) {
+            node = null;
+          }
+        }
+        nodes.push(
+          await attachPadSource({
+            ...(node || {}),
+            id: record.nodeId,
+            title: node?.title || record.title || "",
+            content: node?.content || record.content || record.text || "",
+            node_type: node?.node_type || record.node_type || "",
+            density_level: node?.density_level ?? record.density_level ?? null,
+            start_offset: node?.start_offset ?? record.start_offset ?? null,
+            end_offset: node?.end_offset ?? record.end_offset ?? null,
+            source_id: record.source_id || null,
+          })
+        );
+      }
+      return nodes;
+    }
+
+    function insertPadPlainText(viewEl, editor, text) {
+      const chunks = String(text || "").split(/\n{2,}/);
+      const first = chunks.shift() ?? "";
+      editor.focus();
+      const inserted = document.execCommand("insertText", false, first.replace(/\n/g, " "));
+      if (!inserted && first) {
+        const sel = window.getSelection();
+        if (sel?.rangeCount) {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          range.insertNode(document.createTextNode(first.replace(/\n/g, " ")));
+          range.collapse(false);
+        }
+      }
+      let after = editor.closest(".pad-paragraph");
+      for (const chunk of chunks) {
+        const next = insertPadParagraph(viewEl, after, chunk.replace(/\n/g, " "));
+        after = next.closest(".pad-paragraph");
+      }
+      refreshPadEditorEmpty(editor);
+      schedulePadSave(viewEl);
+    }
+
+    async function handlePadPaste(viewEl, event) {
+      const editor = event.target.closest?.(".pad-editor");
+      if (!editor || !viewEl.contains(editor)) return;
+      const payload = readPadPastePayload(event);
+      const plain = event.clipboardData?.getData("text/plain") ?? "";
+      event.preventDefault();
+      if (!payload) {
+        insertPadPlainText(viewEl, editor, plain);
+        return;
+      }
+      try {
+        const nodes = await nodesFromPadClip(payload);
+        if (!nodes.length) {
+          insertPadPlainText(viewEl, editor, plain);
+          return;
+        }
+        let anchor = editor.closest(".pad-paragraph");
+        for (const node of nodes) {
+          const embed = insertPadEmbed(viewEl, anchor, node);
+          anchor = embed;
+        }
+      } catch (err) {
+        showStatus(err.message || "Could not paste into the pad", true);
+        insertPadPlainText(viewEl, editor, plain);
+      }
+    }
+
+    function initPadClipboard() {
+      if (document.body.dataset.padClipboardBound) return;
+      document.body.dataset.padClipboardBound = "1";
+      document.addEventListener("copy", (event) => {
+        if (event.target.closest?.(".pad-editor, .pad-title-input, input, textarea")) {
+          padInternalClip = null;
+          return;
+        }
+        const payload = padCopyPayloadFromSelection();
+        if (!payload) {
+          padInternalClip = null;
+          return;
+        }
+        event.preventDefault();
+        event.clipboardData.setData("text/plain", payload.text);
+        event.clipboardData.setData("application/x-internalize-pad", JSON.stringify(payload));
+        padInternalClip = payload;
+      });
+      document.addEventListener("mousedown", (event) => {
+        if (event.target.closest?.("#pad-menu, #pad-picker")) return;
+        closePadMenu();
+      });
+    }
+
     function schedulePadSave(viewEl) {
+      renderPadUnits(viewEl);
       padDirtyViews.add(viewEl);
       const pending = padSaveTimers.get(viewEl);
       if (pending) clearTimeout(pending);
@@ -18286,7 +19873,11 @@
 
       const content =
         blocks
-          .map((block) => (block.type === "reference" ? block.title || block.content || "" : block.content))
+          .map((block) => {
+            if (block.type === "elision") return block.elision || block.content || "";
+            if (block.type === "reference" || block.type === "inline") return block.title || block.content || "";
+            return block.content;
+          })
           .filter(Boolean)
           .join("\n\n") || title;
       const fields = { title, content, blocks };
@@ -18347,7 +19938,7 @@
         if (open) {
           lastActivePadId = open.id;
           applyWorkspacePreset("split-pad");
-          open.querySelector(".pad-paragraph textarea")?.focus();
+          open.querySelector(".pad-editor")?.focus();
           return open.id;
         }
       }
@@ -18382,7 +19973,7 @@
       applyWorkspacePreset("split-pad");
       fitPadParagraphs(viewEl);
       requestAnimationFrame(() => fitPadParagraphs(viewEl));
-      viewEl.querySelector(".pad-paragraph textarea")?.focus();
+      viewEl.querySelector(".pad-editor")?.focus();
       return padId;
     }
 
@@ -18443,6 +20034,7 @@
       initGlobalDeselectHotkey();
       initGlobalOverlayDismiss();
       initSensemakingHotkeys();
+      initPadClipboard();
 
       // Default to a focused workspace: Connections sidebar (left) and the Graph
       // minimap start collapsed. Runs after initDocks() so panel-hidden applies on load.

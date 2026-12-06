@@ -1,20 +1,30 @@
 # Internalize: Development Roadmap
 
 ## Next Up: Communication Pad
-*The goal is a Notion-like writing pad that pulls excerpts, summaries, and concepts from many sources while a document stays open for reading. Writing follows that block model: arrows cross into the next block at the edge of the current one, and `[[` pulls another note in. A tree of the pad itself comes later. Open items in Phase 4a and 4b stay queued behind this.*
+*The goal is a Notion-like writing pad that pulls excerpts, summaries, and concepts from many sources while a document stays open for reading. Writing follows that block model: arrows cross into the next block at the edge of the current one, and `[[` pulls another note in. The pad replaces Synthesis as the place a summary is dragged. A column of that pad's excerpts sits to its left, the way highlights sit to the right of a source. Open items in Phase 4a and 4b stay queued behind this. The whiteboard follows this pad.*
 
 - [x] **Pad tab:** A workspace surface for prose paragraphs. It saves as its own document and can sit beside the source you are reading. The writing hint sits on the last empty line; blank lines kept for space stay quiet and are saved.
 - [x] **Block arrows (Notion / Obsidian):** Up on the first line and Down on the last line move into the neighboring block. Inside a multi-line paragraph the arrows still move line by line. Tab and Shift+Tab keep moving between boxes. Enter on a selected embed inserts an empty paragraph after it.
 - [x] **Inline pull (`[[` and Ctrl+K):** Typing `[[` in the pad, or pressing Ctrl+K, opens a picker over titles and passage text. Up/Down move the highlight and Enter inserts, the same way Obsidian's link suggester does. The embed stores the node id, plus offsets when the hit is a span.
 - [x] **Move a block (Alt+Shift+Up/Down):** The focused paragraph or embed moves up or down one place, the same gesture as Notion and Obsidian. The caret stays put. The hover drag handle stays deferred.
-- [ ] **Inspect an embed:** Double-click opens that passage in the Source Tree on the left and highlights it. Right-click offers Inspect as well. Navigate back returns focus to the embed and restores the source that was open before the jump.
-- [ ] **Rich text:** Bold, italic, and strike on a selection. A right-click menu and a bar at the top of the pad both apply them, so formatting does not depend on Ctrl+B, which toggles Cursor's sidebar. Paragraphs become editable text instead of plain boxes. A shortcut applies only when the page actually receives it.
+- [x] **Inspect an embed:** Double-click opens that passage in the Source Tree on the left and highlights it. Right-click offers Inspect as well. Navigate back returns focus to the embed and restores the source that was open before the jump.
+- [x] **Rich text:** Bold, italic, and strike on a selection. A right-click menu and a bar at the top of the pad both apply them, so formatting does not depend on Ctrl+B, which toggles Cursor's sidebar. Paragraphs become editable text instead of plain boxes. A shortcut applies only when the page actually receives it.
 - [ ] **Block drag handle:** A hover handle to reorder paragraphs and embeds. Deferred until pull-in feels fast.
 - [ ] **Slash menu:** `/` for block actions. Deferred. `[[` stays the pull-in path.
-- [ ] **Deeper search window:** The picker expands into a window that filters by source, type, and density before inserting.
-- [ ] **Copy while reading, paste into the pad:** Copying a selection in the source, or an existing card, and pasting into the pad inserts the same kind of embed. A paste from outside the app stays ordinary text.
-- [ ] **Many sources in one pad:** Each embed keeps its own source. The pad is independent of whichever document is open in the reader.
-- [ ] **Tree of the pad:** Deferred. Render the pad's pulled-in material as a tree once the pull-in loop feels fast.
+- [x] **Deeper search window:** The picker expands into a window that filters by source, type, and density before inserting.
+- [x] **Copy while reading, paste into the pad:** Copying a selection in the source, or an existing card, and pasting into the pad inserts the same kind of embed. A paste from outside the app stays ordinary text.
+- [x] **Many sources in one pad:** Each embed keeps its own source. The pad is independent of whichever document is open in the reader.
+- [x] **Drag a summary into the pad:** Drag an excerpt or summary from the Source Tree and drop it in the pad. It lands as a card of the passage, the same embed `[[` and paste insert. Right-click that card to make it an inline highlight, elide it, or summarize it. Elide turns the passage into text that can only be shortened, drawn with its own highlight: a strong summary made by deletion. Summarize replaces the passage with a density-1 node and a SUMMARIZES link from that summary back to the highlight. This is the drop Synthesis accepts today; the pad is that drop target.
+- [x] **Excerpts of the pad:** To the left of the writing, list the exact units in that pad: excerpts, summaries, and elisions. Expand one to the full passage it came from. Double-click opens its source and highlights the span, the same jump as Inspect. Back returns to the pad.
+- [ ] **Granular bibliography:** Deferred. Units is a granular bibliography and can collapse; whether it starts closed is still open. A column to its left lists the root sources connected to a source. Clicking a source filters the units to the highlights that come from it. That sources column collapses too.
+
+## Then: Whiteboard
+*Queued behind the Communication Pad. This is not the current build. The Creation pane is the pad, which replaces Synthesis as the drop target for summaries.*
+
+- [ ] **Nest a card:** Drop a card inside another card on the board.
+- [ ] **Draw a typed edge:** Connect two cards on the board with one of the existing relationship types.
+- [ ] **Filter connections:** Show the board through one connection type at a time.
+- [ ] **Drag into the pad:** Drag a cluster to the right and land it in the Communication Pad. A single card dragged from the Source Tree is the nearer drop, filed under the pad.
 
 ## Phase 1: Stabilization & Data Provenance (Immediate)
 *The goal of this phase is to ensure the database perfectly reflects the user's visual actions and that text anchoring is bulletproof.*
@@ -55,7 +65,7 @@
 
 - [ ] **Linear Document Export:** Build an export engine that traverses the Synthesis pane from top to bottom, reading the hierarchical structure, and exporting a clean, formatted Markdown document. *(Clipboard markdown export exists as a baseline.)*
 - [ ] **Smart Import Parser:** Upgrade the copy/paste text ingestion engine. If a user pastes a bulleted list (like from OneNote), the parser should read the tab/spacing indents and automatically assign `Excerpt` to root bullets, `Summary` to indented bullets, and generate the proper hierarchical database edges immediately.
-- [ ] **Graph Visualization (Flow View):** Polish the 2D canvas view to visualize the lateral and hierarchical edges generated during the Synthesis phase, allowing for a mind-map style alternative to the columnar outliner.
+- [ ] **Graph Visualization (Flow View):** Covered by **Then: Whiteboard** — nest cards, draw typed edges, filter connections, and drag a cluster into the Communication Pad.
 
 ## Phase 4a: Synthesis Authoring (Near-Term)
 *The goal of this phase is OneNote-style nested outlines in-app—before Smart Import or Matrix View.*
@@ -73,7 +83,7 @@
 - [x] **Split-pane dialogue (MVP):** Right-click an excerpt → **Process as table** opens source excerpt (left) + editable grid (right). Select text, click a cell to assign; elide in-cell; **Add to Synthesis** inserts a table block with `cellRefs` traceability metadata.
 - [ ] **Drag-to-cell assignment:** Drag a source selection onto a table cell (in addition to click-to-assign).
 - [ ] **In-cell trace navigation:** Click a blue underlined cell to jump/highlight the linked sub-span in the source excerpt.
-- [ ] **Promote table to Source Tree:** Optional right-click to commit the dense table as a graph summary node (Synthesis-local by default, like local summaries).
+- [ ] **Model node from a table:** Committing a Process-as-table grid creates a density-1 Model in the Source Tree, a special summary. Its `blocks` hold the table and `cellRefs`. A `SUMMARIZES` edge points at the excerpt it was extracted from, and the card shows with the summaries. The pad labels that embed Model. **Add to Synthesis** remains until this lands.
 
 ## Phase 5: Continuous Core Tuning & Source Expansion (Track 1)
 *The goal of this phase is to eliminate UI/UX friction in the core extraction loop and expand ingestion beyond raw text pasting.*
@@ -94,7 +104,7 @@
 ## Phase 7: The Multiplayer Horizon (Track 3)
 *The goal of this phase is to transition the graph from a private PKM into a collaborative, crowdsourced sensemaking network.*
 
-- [ ] **User & Role Authentication:** Refactor the backend database schema to associate nodes and edges with specific `user_id`s and roles (e.g., verified MD, community contributor).
+- [ ] **User & Role Authentication:** Nodes and edges gain a `user_id` and a role (e.g., verified MD, community contributor). Authorship is who made the highlight, summary, or pad. A later reader upvoting it, or re-referencing it, is a different person and a different act.
 - [ ] **Reputation & Edge Weighting:** Implement a scoring system where connections validated by domain experts carry heavier mathematical weight, altering the visual gravity and layout of shared graph views.
 - [ ] **Spoken Layer (Audio Integration):** Configure cloud storage (e.g., AWS S3) to host audio files. Link audio URLs to specific `node_id`s and build an in-app audio player.
 - [ ] **Gamification Engine:** Create a ledger to track and display "contribution points" for users who narrate nodes or accurately map complex connections.
