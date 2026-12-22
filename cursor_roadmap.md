@@ -110,3 +110,13 @@
 - [ ] **Reputation & Edge Weighting:** Implement a scoring system where connections validated by domain experts carry heavier mathematical weight, altering the visual gravity and layout of shared graph views.
 - [ ] **Spoken Layer (Audio Integration):** Configure cloud storage (e.g., AWS S3) to host audio files. Link audio URLs to specific `node_id`s and build an in-app audio player.
 - [ ] **Gamification Engine:** Create a ledger to track and display "contribution points" for users who narrate nodes or accurately map complex connections.
+
+### Readwise Integration & Faceted Tag Filtering
+*The goal is to treat Readwise as an upstream ingestion pipeline while solving its tag-intersection and provenance gaps inside Internalize.*
+
+- [ ] **Readwise Sync / Ingestion:** Pull sources and highlights via the Readwise API (and Reader API where full text is available) into `Document` and `Excerpt` nodes connected by `type: 'hierarchy'` edges.
+- [ ] **Tag Inheritance on Ingest:** Automatically propagate source-level tags down to child `Excerpt` nodes (preserving a distinction between `inherited` and `direct` tags).
+- [ ] **Faceted Tag Sub-Filters:** When a user selects a tag to filter nodes, dynamically compute the intersecting set and display all co-occurring tags (with counts) as optional sub-filter chips to drill down with zero dead ends.
+- [ ] **In-Line "Go to Source" Provenance:**
+    - When full text is available (Reader articles/transcripts), compute `start_offset` / `end_offset` on ingest so `traceNodeLineage` can highlight and scroll directly to the excerpt in Pane 1.
+    - When full text is unavailable (e.g., DRM Kindle books), store `source_url` / `location` metadata so "Go to Source" launches the external reference link.
