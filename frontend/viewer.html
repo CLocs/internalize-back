@@ -2001,6 +2001,10 @@
       white-space: pre-wrap;
     }
 
+    .pad-elision.is-editing .pad-elision-text {
+      background: rgba(232, 121, 249, 0.28);
+    }
+
     .pad-elision-text:focus { outline: none; }
 
     .pad-elision-text:empty::before {
@@ -4239,7 +4243,7 @@
     <button type="button" id="sync-workspace-toggle" title="Unlink Pane Focus" style="margin-left: auto; background: transparent; border: none; color: #deff9a; cursor: pointer; font-size: 14px; padding: 0 8px;"><i class="fa-solid fa-link"></i></button>
     <button type="button" id="split-view-toggle" title="Cycle Layout Mode" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 14px;"><i class="fa-solid fa-square"></i></button>
     <div id="workspace-session-divider" style="width: 1px; height: 16px; background: #334155; margin: 0 8px; flex-shrink: 0;"></div>
-    <button type="button" id="save-workspace-btn" title="Save Workspace Session" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 0 8px;"><i class="fa-solid fa-floppy-disk"></i></button>
+    <button type="button" id="save-workspace-btn" title="Save workspace" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 0 8px;"><i class="fa-solid fa-floppy-disk"></i></button>
     <button type="button" id="load-workspace-btn" title="Load Workspace Session" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 0 8px;"><i class="fa-solid fa-folder-tree"></i></button>
     <button type="button" id="global-minimap-toggle" title="Toggle Graph Minimap" style="margin-left: 10px; margin-right: 16px; background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 14px;"><i class="fa-solid fa-project-diagram"></i></button>
   </div>
@@ -11726,6 +11730,32 @@
       return getActiveBoardElement()?.dataset.savedNodeId || null;
     }
 
+    function getActivePadElement() {
+      const tabId = resolvePadTabId();
+      if (tabId) {
+        const view = document.getElementById(tabId);
+        if (view?.classList.contains("pad-view")) return view;
+      }
+      return document.querySelector(".pad-view");
+    }
+
+    async function flushWorkspaceDocuments() {
+      const pads = [...document.querySelectorAll(".pad-view")];
+      await Promise.all(pads.map((view) => savePad(view).catch(() => false)));
+
+      if (synthesisSaveTimer) {
+        clearTimeout(synthesisSaveTimer);
+        synthesisSaveTimer = null;
+        await saveSynthesis();
+      }
+
+      if (wbSaveTimer) {
+        clearTimeout(wbSaveTimer);
+        wbSaveTimer = null;
+      }
+      await saveWhiteboardState(getActiveBoardElement());
+    }
+
     async function saveWorkspaceSession() {
       const isUpdate = !!activeWorkspaceSessionId;
 
@@ -11745,6 +11775,8 @@
       const sessionName = window.prompt(promptMsg, defaultName);
       if (!sessionName) return;
 
+      await flushWorkspaceDocuments();
+
       const isClone = isUpdate && sessionName !== activeWorkspaceSessionName;
 
       const sessionBlock = {
@@ -11752,6 +11784,7 @@
         sourceId: sourceSelector?.value || documentCanvasSourceId || null,
         boardId: getActiveBoardSavedId(),
         synthesisId: activeSynthesisDocId || null,
+        padId: getActivePadElement()?.dataset.padDocId || null,
         layoutMode,
         workspacePin,
         pinCycleIndex,
@@ -11831,6 +11864,14 @@
 
         if (data.synthesisId) {
           await loadSynthesisDocument(data.synthesisId);
+        }
+
+        if (data.padId) {
+          const padRes = await fetch(`${API_BASE}/api/nodes/${encodeURIComponent(data.padId)}`);
+          if (padRes.ok) {
+            const pad = await padRes.json();
+            if (pad.node_type === "Communication") openCommunicationPad({ doc: pad });
+          }
         }
 
         if (typeof data.layoutMode !== "undefined") {
@@ -18147,7 +18188,10 @@
           ) {
           try {
             const data = JSON.parse(child.dataset.padEmbed || "");
-            if (data?.nodeId) blocks.push(data);
+            if (data?.nodeId) {
+              delete data.editing;
+              blocks.push(data);
+            }
           } catch (_) {
             /* skip a broken embed */
           }
@@ -18373,8 +18417,10 @@
             event.preventDefault();
           }
         }
-        if (event.key === "Enter") {
+        if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
           event.preventDefault();
+          event.stopPropagation();
+          lockPadElision(wrap);
           return;
         }
         if (
@@ -18386,9 +18432,7 @@
         ) {
           const edge = padCaretEdge(text);
           const goingUp = event.key === "ArrowUp";
-          if (edge && (goingUp ? edge.atFirstLine : edge.atLastLine) && movePadFocus(wrap, goingUp ? -1 : 1)) {
-            event.preventDefault();
-          }
+          if (edge && (goingUp ? edge.atFirstLine : edge.atLastLine)) event.preventDefault();
         }
       });
     }
@@ -18397,9 +18441,12 @@
       const original = block.content || block.title || "";
       let kept = typeof block.elision === "string" ? block.elision : original;
       if (!padIsSubsequence(kept, original)) kept = original;
+      const editing = block.editing === true;
       const data = padReferenceData({ ...block, content: original, elision: kept }, "elision");
+      if (editing) data.editing = true;
       const wrap = document.createElement("div");
       wrap.className = "pad-block pad-elision";
+      if (editing) wrap.classList.add("is-editing");
       wrap.id = block.embedId || `pad-embed-${++padEmbedSerial}`;
       wrap.dataset.nodeId = data.nodeId;
       wrap.dataset.padEmbed = JSON.stringify(data);
@@ -18408,16 +18455,34 @@
       kicker.textContent = "Elision";
       const text = document.createElement("div");
       text.className = "pad-elision-text";
-      text.contentEditable = "true";
+      text.contentEditable = editing ? "true" : "false";
       text.spellcheck = false;
       text.setAttribute("role", "textbox");
       text.setAttribute("aria-multiline", "true");
-      text.setAttribute("aria-label", "Elision. Characters can only be deleted.");
+      text.setAttribute("aria-label", editing ? "Elision. Delete characters, then Enter to finish." : "Elision");
       text.textContent = kept;
       wrap.appendChild(kicker);
       wrap.appendChild(text);
-      bindPadElision(wrap, text);
+      if (editing) bindPadElision(wrap, text);
+      else wrap.tabIndex = 0;
       return wrap;
+    }
+
+    function lockPadElision(wrap) {
+      const data = padBlockData(wrap);
+      if (!data) return;
+      delete data.editing;
+      wrap.dataset.padEmbed = JSON.stringify(data);
+      wrap.classList.remove("is-editing");
+      wrap.tabIndex = 0;
+      const text = wrap.querySelector(".pad-elision-text");
+      if (text) {
+        text.contentEditable = "false";
+        text.setAttribute("aria-label", "Elision");
+      }
+      wrap.focus();
+      const viewEl = wrap.closest(".pad-view");
+      if (viewEl) schedulePadSave(viewEl);
     }
 
     function padBlockData(el) {
@@ -18500,7 +18565,7 @@
           block.scrollIntoView({ block: "nearest" });
           block.classList.add("pad-unit-target");
           window.setTimeout(() => block.classList.remove("pad-unit-target"), 700);
-          const editable = block.querySelector(".pad-elision-text");
+          const editable = block.querySelector(".pad-elision-text[contenteditable='true']");
           if (editable) editable.focus();
           else block.focus();
         });
@@ -18519,7 +18584,7 @@
       el.replaceWith(next);
       const viewEl = next.closest(".pad-view");
       if (viewEl) schedulePadSave(viewEl);
-      const editable = next.querySelector(".pad-elision-text");
+      const editable = next.querySelector(".pad-elision-text[contenteditable='true']");
       if (editable) focusPadEditor(editable, "end");
       else next.focus();
       return next;
@@ -18569,6 +18634,15 @@
       const doc = viewEl.querySelector(".pad-doc");
       const para = createPadParagraph(text, html);
       if (afterWrap?.nextSibling) doc.insertBefore(para, afterWrap.nextSibling);
+      else doc.appendChild(para);
+      refreshPadPlaceholders(viewEl);
+      return para.querySelector(".pad-editor");
+    }
+
+    function insertPadParagraphBefore(viewEl, beforeWrap, text, html = "") {
+      const doc = viewEl.querySelector(".pad-doc");
+      const para = createPadParagraph(text, html);
+      if (beforeWrap) doc.insertBefore(para, beforeWrap);
       else doc.appendChild(para);
       refreshPadPlaceholders(viewEl);
       return para.querySelector(".pad-editor");
@@ -18629,6 +18703,51 @@
       const sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
+    }
+
+    function joinPadParagraphBackward(viewEl, paragraph) {
+      const editor = paragraph.querySelector(".pad-editor");
+      const prev = paragraph.previousElementSibling;
+      if (!editor || !prev) return false;
+      const prevEditor = prev.classList.contains("pad-paragraph") ? prev.querySelector(".pad-editor") : null;
+      if (!prevEditor) {
+        if (!padEditorIsEmpty(editor)) return false;
+        paragraph.remove();
+        const doc = viewEl.querySelector(".pad-doc");
+        if (!doc.querySelector(".pad-paragraph, .pad-embed, .pad-inline, .pad-elision")) {
+          doc.appendChild(createPadParagraph(""));
+        }
+        refreshPadPlaceholders(viewEl);
+        const editable = prev.querySelector(".pad-elision-text");
+        if (editable) focusPadEditor(editable, "end");
+        else if (prev.classList.contains("pad-paragraph")) focusPadEditor(prev.querySelector(".pad-editor"), "end");
+        else prev.focus();
+        schedulePadSave(viewEl);
+        return true;
+      }
+      if (padEditorIsEmpty(prevEditor)) prevEditor.replaceChildren();
+      const marker = document.createElement("span");
+      prevEditor.appendChild(marker);
+      while (editor.firstChild) prevEditor.appendChild(editor.firstChild);
+      const after = marker.nextSibling;
+      paragraph.remove();
+      marker.remove();
+      refreshPadEditorEmpty(prevEditor);
+      refreshPadPlaceholders(viewEl);
+      const range = document.createRange();
+      if (after) {
+        range.setStartBefore(after);
+        range.collapse(true);
+      } else {
+        range.selectNodeContents(prevEditor);
+        range.collapse(false);
+      }
+      prevEditor.focus();
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      schedulePadSave(viewEl);
+      return true;
     }
 
     function focusPadTextarea(editor, { edge }) {
@@ -19032,8 +19151,10 @@
       }
       if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
-        const next = insertPadParagraph(viewEl, embed, "");
-        focusPadEditor(next, "start");
+        const editor = embed.previousElementSibling
+          ? insertPadParagraph(viewEl, embed, "")
+          : insertPadParagraphBefore(viewEl, embed, "");
+        focusPadEditor(editor, "start");
         schedulePadSave(viewEl);
         return;
       }
@@ -19142,21 +19263,19 @@
         return;
       }
 
-      if (event.key === "Backspace" && padEditorIsEmpty(editor)) {
+      if (
+        event.key === "Backspace" &&
+        !event.shiftKey &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        padTextBeforeCaret(editor) === ""
+      ) {
         const wrap = editor.closest(".pad-paragraph");
-        const doc = viewEl.querySelector(".pad-doc");
-        if (doc.querySelectorAll(".pad-paragraph").length < 2) return;
-        event.preventDefault();
-        const neighbor = previous || wrap.nextElementSibling;
-        wrap.remove();
-        refreshPadPlaceholders(viewEl);
-        if (neighbor?.classList.contains("pad-embed") || neighbor?.classList.contains("pad-inline") || neighbor?.classList.contains("pad-elision")) {
-          const editable = neighbor.querySelector(".pad-elision-text");
-          if (editable) focusPadEditor(editable, "end");
-          else neighbor.focus();
+        if (wrap && joinPadParagraphBackward(viewEl, wrap)) {
+          event.preventDefault();
+          closePadPicker();
         }
-        else focusPadEditor(neighbor?.querySelector(".pad-editor"), "end");
-        schedulePadSave(viewEl);
       }
     }
 
@@ -19563,7 +19682,7 @@
         }
         if (!elision) {
           add("Elide", () => {
-            replacePadReference(embed, { ...data, presentation: "elision" });
+            replacePadReference(embed, { ...data, presentation: "elision", editing: true });
           });
         }
         if (inline || elision) {
