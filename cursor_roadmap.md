@@ -1,7 +1,7 @@
 # Internalize: Development Roadmap
 
 ## Next Up: Communication Pad
-*The goal is a Notion-like writing pad that pulls excerpts, summaries, and concepts from many sources while a document stays open for reading. Writing follows that block model: arrows cross into the next block at the edge of the current one, and `[[` pulls another note in. The pad replaces Synthesis as the place a summary is dragged. A column of that pad's excerpts sits to its left, the way highlights sit to the right of a source. Open items in Phase 4a and 4b stay queued behind this. The whiteboard follows this pad.*
+*The goal is a Notion-like writing pad that pulls excerpts, summaries, and concepts from many sources while a document stays open for reading. Writing follows that block model: arrows cross into the next block at the edge of the current one, and `[[` pulls another note in. The pad replaces Synthesis as the place a summary is dragged. A column of that pad's excerpts sits to its left, the way highlights sit to the right of a source. Open items in Phase 4a and 4b stay queued behind this. The whiteboard follows this pad. Relating across sources follows the whiteboard.*
 
 - [x] **Pad tab:** A workspace surface for prose paragraphs. It saves as its own document and can sit beside the source you are reading. The writing hint sits on the last empty line; blank lines kept for space stay quiet and are saved.
 - [x] **One workspace save:** The disk button writes the open pad, board, and synthesis, then stores the session: source, board, synthesis, pad, and layout. Load Workspace reopens that pad. The pad text still saves on its own as you write.
@@ -27,6 +27,13 @@
 - [ ] **Draw a typed edge:** Connect two cards on the board with one of the existing relationship types.
 - [ ] **Filter connections:** Show the board through one connection type at a time.
 - [ ] **Drag into the pad:** Drag a cluster to the right and land it in the Communication Pad. A single card dragged from the Source Tree is the nearer drop, filed under the pad.
+
+## Then: Relating Across Sources
+*Queued behind the Communication Pad and the Whiteboard. This is not the current build. The goal is to show how two passages from different sources relate, find a passage that cuts against that reading, name the contextual difference, and turn the grouping into a message that still traces back to the sources. Storyboards and a conceptual video come first; the app integration follows those designs.*
+
+- [ ] **Storyboard the positive pair:** Sketch prototype storyboards with Claude, then integrate the chosen one into the app. The supporting case is one excerpt from a source beside an excerpt or summary from another, shown as positively related. The sketches answer what that pairing looks like in the app.
+- [ ] **Conceptual demo video:** In parallel with the storyboards, sketch the same story with simple boxes and highlights, without the product UI. One excerpt sits on each side; they group as a positive pair. The knowledge base is searched for a passage that negates that pairing. The nuanced, contextual differences are named. Those highlights become a message that links back, so the claim can be traced to the sources.
+- [ ] **Candidate designs from the video:** Use the video to generate candidate designs, then integrate the chosen design into the app.
 
 ## Phase 1: Stabilization & Data Provenance (Immediate)
 *The goal of this phase is to ensure the database perfectly reflects the user's visual actions and that text anchoring is bulletproof.*
