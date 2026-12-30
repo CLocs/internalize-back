@@ -16,6 +16,8 @@ from neo4j.exceptions import GqlError
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from backend.doc_map import DocMap, ImportReport, write_map
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -150,6 +152,11 @@ class EdgeCreateResponse(BaseModel):
     source_id: str
     target_id: str
     strength: float
+
+
+class DocMapImport(BaseModel):
+    map: DocMap
+    docs: dict[str, str] = Field(..., description="Text of each doc, by the path the map uses")
 
 
 class HealthResponse(BaseModel):
@@ -894,6 +901,26 @@ def create_semantic_edge(edge: EdgeCreate):
         target_id=edge.target_id,
         strength=record["strength"],
     )
+
+
+@app.post("/api/doc-map", response_model=ImportReport)
+def import_doc_map(payload: DocMapImport):
+    """Import a feature tree and its docs as sources, excerpts, cards and a whiteboard."""
+    missing = [f for f in payload.map.files if f not in payload.docs]
+    if missing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"The map quotes docs that were not sent: {missing}",
+        )
+    driver = _require_neo4j()
+    try:
+        with driver.session() as session:
+            return session.execute_write(write_map, payload.map, payload.docs)
+    except GqlError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Database error: {exc}",
+        ) from exc
 
 
 @app.get("/api/ontology/relationship-types")

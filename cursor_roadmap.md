@@ -23,8 +23,10 @@
 ## Then: Whiteboard
 *Queued behind the Communication Pad. This is not the current build. The Creation pane is the pad, which replaces Synthesis as the drop target for summaries.*
 
+- [x] **Import a doc map:** `scripts/import_doc_map.py` reads a feature tree kept beside its docs and lays it out as a board: features summarize their passages, and `REQUIRES` lines show what builds on what. Importing again keeps the links when the docs are edited. Built ahead of this phase, at the user's request.
+- [ ] **Save a board back to its doc map:** Changes to a feature, its passages, or its links on the board are written to the map file, so the tree can be edited on either side.
 - [ ] **Nest a card:** Drop a card inside another card on the board.
-- [ ] **Draw a typed edge:** Connect two cards on the board with one of the existing relationship types.
+- [ ] **Draw a typed edge:** Connect two cards on the board with one of the existing relationship types. *(`REQUIRES` links already show as lines on a board.)*
 - [ ] **Filter connections:** Show the board through one connection type at a time.
 - [ ] **Drag into the pad:** Drag a cluster to the right and land it in the Communication Pad. A single card dragged from the Source Tree is the nearer drop, filed under the pad.
 

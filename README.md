@@ -177,6 +177,7 @@ Node dropdowns refresh automatically after saving a new node.
 | `POST` | `/api/nodes` | Create a concept |
 | `POST` | `/api/edges` | Create a semantic edge |
 | `GET` | `/api/ontology/relationship-types` | Edge types grouped by axis |
+| `POST` | `/api/doc-map` | Import a feature tree and the docs it quotes |
 
 ### Example: create a node
 
@@ -193,6 +194,32 @@ curl -X POST http://127.0.0.1:8000/api/edges \
   -H "Content-Type: application/json" \
   -d "{\"source_id\": \"<uuid>\", \"target_id\": \"<uuid>\", \"relationship_type\": \"SUPPORTS\", \"strength\": 1.0}"
 ```
+
+## Doc maps: a feature tree beside its docs
+
+A doc map is a JSON file kept in the same repository as some Markdown docs. It lists directions and features, what each feature builds on, and the passages that describe it. Git versions the tree together with the docs. The first one is `docs/roadmap.map.json` in Textline Nextline.
+
+```powershell
+# Import or update (the API must be running)
+uv run python scripts/import_doc_map.py ..\textline-nextline\docs\roadmap.map.json
+
+# Only report what is out of date (no server or database needed)
+uv run python scripts/import_doc_map.py ..\textline-nextline\docs\roadmap.map.json --check
+```
+
+Then open `/viewer`, load the board named after the map, pick the doc as the source, and press Alt+2 to see them side by side.
+
+| In the map | In Internalize |
+|---|---|
+| Doc | Source |
+| Quoted passage | Excerpt, contained by its source |
+| Feature | Summary card that `SUMMARIZES` its passages |
+| Direction | Summary card that `SUMMARIZES` its passages and its first features |
+| `builds_on` | `REQUIRES` link, drawn in blue on boards |
+
+**Importing again** updates the same nodes. Each passage is found by its heading and `label` (its first bold phrase) and takes the current wording, which is also written back to the map file. A passage without a label, or one that moved, is found by its exact text. A passage that can't be found keeps its last wording, and its feature card says so. Highlights you made yourself in those docs move along too.
+
+**The map file wins** for card titles, text and links, so change those in the file. The board is yours: cards stay where you put them, and a card you take off stays off. Features dropped from the map are reported and left in place.
 
 ## uv commands
 

@@ -8,7 +8,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
   <script src="https://unpkg.com/dagre@0.7.4/dist/dagre.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/AhmedAyachi/LinkerLine@master/dist/linkerline.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AhmedAyachi/LinkerLine@v1.6.2/dist/linkerline.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -6856,9 +6856,10 @@
           board = document.getElementById(boardId);
         } else {
           board.dataset.savedNodeId = id;
-          const titleInput = board.querySelector(".wb-title-input");
-          if (titleInput) titleInput.value = node.title || "";
         }
+        // Set on a new tab too, or the save after loading renames the board.
+        const titleInput = board.querySelector(".wb-title-input");
+        if (titleInput) titleInput.value = node.title || "";
 
         const canvas = board.querySelector(".whiteboard-canvas");
         if (canvas) {
@@ -6886,6 +6887,7 @@
           switchWorkspaceView(board.id);
         }
 
+        await loadWorkspaceCrossEdges();
         ConnectionManager.drawAllConnections();
         clearStatus();
         showStatus(`Loaded “${node.title || "Untitled Whiteboard"}”`);
@@ -8368,6 +8370,19 @@
       endPlug: "arrow1",
     };
 
+    /** Base card → the card that requires it, so a feature tree reads left to right. */
+    const REQUIRES_LINK_LINE = {
+      color: "#60a5fa",
+      path: "fluid",
+      startSocket: "auto",
+      endSocket: "auto",
+      size: 2.5,
+      endPlug: "arrow1",
+    };
+
+    /** Connection types a board draws as lines; the rest show as badges. */
+    const BOARD_LINE_TYPES = new Set(["SUMMARIZES", "DEFINITION_OF", "REQUIRES"]);
+
     const TOPOLOGY_LINE_TYPES = new Set(["SUMMARIZES", "CONTAINS", "DEFINITION_OF"]);
     const ISOLATION_DEGREE_VALUES = new Set(["off", "1", "2", "3", "4", "all"]);
     let isolationDegree = "off";
@@ -9608,6 +9623,12 @@
           }
 
           return null;
+        }
+
+        if (edge.relationship_type === "REQUIRES") {
+          const start = getWhiteboardWorkspaceCard(edge.target_id);
+          const end = getWhiteboardWorkspaceCard(edge.source_id);
+          return start && end ? { start, end, style: REQUIRES_LINK_LINE } : null;
         }
 
         return null;
@@ -15671,12 +15692,33 @@
 
         const nodeIds = new Set(workspaceNodeMap.keys());
         if (documentCanvasSourceId) nodeIds.add(documentCanvasSourceId);
+        const boardIds = new Set(
+          Array.from(
+            document.querySelectorAll(".whiteboard-canvas .wb-node-wrapper"),
+            (el) => el.dataset.nodeId
+          )
+        );
 
         for (const edge of data.edges || []) {
           const sourceId = edge.data?.source;
           const targetId = edge.data?.target;
           const relationshipType = edge.data?.label;
           if (!sourceId || !targetId || !relationshipType) continue;
+          // A board can hold cards from several documents, so its lines come from
+          // the whole graph and not only from the document that is open.
+          if (
+            BOARD_LINE_TYPES.has(relationshipType) &&
+            boardIds.has(sourceId) &&
+            boardIds.has(targetId)
+          ) {
+            ConnectionManager.registerEdge({
+              id: ConnectionManager.edgeKey(relationshipType, sourceId, targetId),
+              source_id: sourceId,
+              target_id: targetId,
+              relationship_type: relationshipType,
+            });
+            continue;
+          }
           if (HIERARCHY_EDGE_TYPES.has(relationshipType)) continue;
           if (!nodeIds.has(sourceId) && !nodeIds.has(targetId)) continue;
 
